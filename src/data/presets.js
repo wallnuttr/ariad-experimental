@@ -1,0 +1,197 @@
+export const BRAND_NAME = 'Ariad Experimental';
+export const BRAND_SUBTITLE = 'Akıllı Plaka & Kesim Verimlilik Kokpiti';
+
+export const CUSTOMER_PALETTE = [
+  { fill: '#E4EEF6', stroke: '#3B6E9C', text: '#1D4161', badgeBg: '#E4EEF6', dot: '#3B6E9C' },
+  { fill: '#F5EBDD', stroke: '#B0742F', text: '#6A4215', badgeBg: '#F5EBDD', dot: '#B0742F' },
+  { fill: '#E4F0EA', stroke: '#2F6F54', text: '#184431', badgeBg: '#E4F0EA', dot: '#2F6F54' },
+  { fill: '#EFE7F1', stroke: '#7A5680', text: '#4B3150', badgeBg: '#EFE7F1', dot: '#7A5680' },
+  { fill: '#F3E8E4', stroke: '#B4533C', text: '#6D2C1D', badgeBg: '#F3E8E4', dot: '#B4533C' },
+];
+
+export const MATERIALS = [
+  {
+    id: 'mdflam-18',
+    name: '18 mm MDFLAM',
+    category: 'Mobilya & Panel Ebatlama',
+    finish: 'Atlantik Çam / Mat Beyaz',
+    kerfCm: 0.35, // 3.5 mm panel testere bıçak payı
+    trimCm: 1.0, // 10 mm kenar tıraşlama payı
+    grainLockDefault: true,
+    scrapValuePerM2: 0, // MDF kesim artığının hurda geri dönüş değeri ~0 TL
+    co2KgPerM2: 12.6, // 18 mm MDFLAM ~13.5 kg/m2 * ~0.93 kg CO2/kg gömülü emisyon
+    minRemnantCm: 40,
+    plateSizes: [
+      { id: 'mdf-210x280', label: '210 × 280 cm (Standart)', widthCm: 210, heightCm: 280, priceTl: 2750 },
+      { id: 'mdf-183x244', label: '183 × 244 cm (Orta)', widthCm: 183, heightCm: 244, priceTl: 2050 },
+      { id: 'mdf-122x244', label: '122 × 244 cm (Kompakt)', widthCm: 122, heightCm: 244, priceTl: 1420 },
+    ],
+    defaultPlateId: 'mdf-210x280',
+  },
+  {
+    id: 'acp-4',
+    name: '4 mm Alüminyum Kompozit',
+    category: 'Cephe & Tabela Ebatlama',
+    finish: 'Antrasit Gri (RAL 7016)',
+    kerfCm: 0.3, // 3.0 mm freze / panel testere
+    trimCm: 1.0,
+    grainLockDefault: true,
+    scrapValuePerM2: 45,
+    co2KgPerM2: 24.0,
+    minRemnantCm: 40,
+    plateSizes: [
+      { id: 'acp-125x320', label: '125 × 320 cm (Standart)', widthCm: 125, heightCm: 320, priceTl: 2480 },
+      { id: 'acp-125x250', label: '125 × 250 cm (Kısa)', widthCm: 125, heightCm: 250, priceTl: 1960 },
+      { id: 'acp-150x320', label: '150 × 320 cm (Geniş)', widthCm: 150, heightCm: 320, priceTl: 2980 },
+    ],
+    defaultPlateId: 'acp-125x320',
+  },
+  {
+    id: 'dkp-15',
+    name: '1,5 mm DKP Sac (Giyotin)',
+    category: 'Metal Pano & Kabin Giyotin Makas',
+    finish: 'DC01 Soğuk Haddelenmiş Sac',
+    kerfCm: 0.05, // 0.5 mm giyotin makas kesim payı
+    trimCm: 0.5,
+    grainLockDefault: false,
+    scrapValuePerM2: 210, // ~11.8 kg/m2 * ~18 TL/kg 1. kalite DKP hurda
+    co2KgPerM2: 24.8, // ~11.8 kg/m2 * 2.1 kg CO2/kg
+    minRemnantCm: 35,
+    plateSizes: [
+      { id: 'dkp-125x250', label: '125 × 250 cm (Standart)', widthCm: 125, heightCm: 250, priceTl: 1780 },
+      { id: 'dkp-100x200', label: '100 × 200 cm (Küçük)', widthCm: 100, heightCm: 200, priceTl: 1160 },
+      { id: 'dkp-150x300', label: '150 × 300 cm (Büyük)', widthCm: 150, heightCm: 300, priceTl: 2620 },
+    ],
+    defaultPlateId: 'dkp-125x250',
+  },
+];
+
+export const INITIAL_REMNANTS = [
+  {
+    id: 'ART-101',
+    materialId: 'mdflam-18',
+    label: 'Raf A-04 · 18 mm MDFLAM',
+    widthCm: 118,
+    heightCm: 162,
+    daysInShelf: 12,
+    sourceJob: 'Sipariş #412',
+  },
+  {
+    id: 'ART-102',
+    materialId: 'mdflam-18',
+    label: 'Raf A-09 · 18 mm MDFLAM',
+    widthCm: 96,
+    heightCm: 145,
+    daysInShelf: 19,
+    sourceJob: 'Sipariş #398',
+  },
+  {
+    id: 'ART-103',
+    materialId: 'mdflam-18',
+    label: 'Raf B-02 · 18 mm MDFLAM',
+    widthCm: 84,
+    heightCm: 112,
+    daysInShelf: 26,
+    sourceJob: 'Sipariş #381',
+  },
+  {
+    id: 'ART-201',
+    materialId: 'acp-4',
+    label: 'Raf C-01 · 4 mm Kompozit',
+    widthCm: 82,
+    heightCm: 148,
+    daysInShelf: 9,
+    sourceJob: 'Cephe #118',
+  },
+  {
+    id: 'ART-202',
+    materialId: 'acp-4',
+    label: 'Raf C-05 · 4 mm Kompozit',
+    widthCm: 64,
+    heightCm: 124,
+    daysInShelf: 21,
+    sourceJob: 'Tabela #104',
+  },
+  {
+    id: 'ART-301',
+    materialId: 'dkp-15',
+    label: 'Raf M-03 · 1,5 mm DKP Sac',
+    widthCm: 76,
+    heightCm: 120,
+    daysInShelf: 7,
+    sourceJob: 'Pano #221',
+  },
+  {
+    id: 'ART-302',
+    materialId: 'dkp-15',
+    label: 'Raf M-08 · 1,5 mm DKP Sac',
+    widthCm: 65,
+    heightCm: 110,
+    daysInShelf: 16,
+    sourceJob: 'Kabin #209',
+  },
+];
+
+export const DEMO_SCENARIOS = [
+  {
+    id: 'inegol-mobilya',
+    title: 'İnegöl 3 Müşterili MDFLAM Havuzu',
+    shortLabel: '1 · MDFLAM Havuz + 2 cm',
+    description:
+      'Üç farklı atölye siparişinin tek plaka havuzunda birleştirilmesi, dijital artık rafının yakılması ve 1,8 cm esnetmeyle 1 tam plaka daha kurtarılması.',
+    materialId: 'mdflam-18',
+    plateId: 'mdf-210x280',
+    sampleWhatsapp:
+      'Usta selam, Demir Ofis için 18lik MDFLAMdan 3 tane 64x118 kitaplık yan dikme ve 4 tane 46x82 raf ekleyelim, desen yönü kilitli olsun.',
+    parts: [
+      { id: 'p-1', customer: 'Yılmaz Mutfak', name: 'Dolap Yan Dikme', widthCm: 68, heightCm: 192, qty: 3, grainLock: true },
+      { id: 'p-2', customer: 'Yılmaz Mutfak', name: 'Üst Dolap Kapak', widthCm: 54, heightCm: 82, qty: 4, grainLock: true },
+      { id: 'p-3', customer: 'Kaya Konut', name: 'Gardırop Yan Panel', widthCm: 70.5, heightCm: 198, qty: 3, grainLock: true },
+      { id: 'p-4', customer: 'Kaya Konut', name: 'İç Bölme Raf', widthCm: 56, heightCm: 76, qty: 3, grainLock: true },
+      { id: 'p-5', customer: 'Demir Ofis', name: 'Dosya Dolabı Yan', widthCm: 52, heightCm: 142, qty: 2, grainLock: true },
+      { id: 'p-6', customer: 'Demir Ofis', name: 'Masa Ön Perde', widthCm: 43, heightCm: 118, qty: 2, grainLock: true },
+    ],
+  },
+  {
+    id: 'cephe-kompozit',
+    title: 'Cephe & Tabela Alüminyum Kompozit',
+    shortLabel: '2 · Alüminyum Kompozit',
+    description:
+      'Antrasit kompozit kasetleme ve mağaza tabela panellerinin desen kilidiyle giyotin optimizasyonu ve ebat yarışı.',
+    materialId: 'acp-4',
+    plateId: 'acp-125x320',
+    sampleWhatsapp:
+      'Merkez Plaza cephe ek siparişi: 4 adet 58x142 köşe kaset, 6 adet 42x96 parapet kaplama, yön kilitli.',
+    parts: [
+      { id: 'a-1', customer: 'Merkez Plaza', name: 'Ana Cephe Kaseti', widthCm: 60, heightCm: 146, qty: 5, grainLock: true },
+      { id: 'a-2', customer: 'Merkez Plaza', name: 'Kolon Kaplama', widthCm: 42, heightCm: 142, qty: 4, grainLock: true },
+      { id: 'a-3', customer: 'Nord Tabela', name: 'Işıklı Kutu Yüzey', widthCm: 56, heightCm: 118, qty: 4, grainLock: true },
+      { id: 'a-4', customer: 'Nord Tabela', name: 'Alın Bandı', widthCm: 34, heightCm: 124, qty: 4, grainLock: true },
+    ],
+  },
+  {
+    id: 'pano-dkp-sac',
+    title: 'Elektrik Panosu Giyotin DKP Sac',
+    shortLabel: '3 · Giyotin DKP Sac',
+    description:
+      '1,5 mm DKP sac giyotin makas kesiminde serbest döndürme, 0,5 mm ince kerf ve hurda değerinin net kâra etkisi.',
+    materialId: 'dkp-15',
+    plateId: 'dkp-125x250',
+    sampleWhatsapp:
+      'Voltaj Pano için 1,5mm DKP sactan 4 tane 58x112 arka sac ve 6 tane 36x72 kapak keselim, döndürme serbest.',
+    parts: [
+      { id: 's-1', customer: 'Voltaj Pano', name: 'Pano Arka Plaka', widthCm: 60, heightCm: 118, qty: 5, grainLock: false },
+      { id: 's-2', customer: 'Voltaj Pano', name: 'Ön Kapak Sacı', widthCm: 56, heightCm: 108, qty: 4, grainLock: false },
+      { id: 's-3', customer: 'Kuzey Otomasyon', name: 'Yan Gövde', widthCm: 42, heightCm: 112, qty: 6, grainLock: false },
+      { id: 's-4', customer: 'Kuzey Otomasyon', name: 'Montaj Tabanı', widthCm: 48, heightCm: 68, qty: 5, grainLock: false },
+    ],
+  },
+];
+
+export function getMaterialById(id) {
+  return MATERIALS.find((m) => m.id === id) || MATERIALS[0];
+}
+
+export function getPlateById(material, plateId) {
+  return material.plateSizes.find((p) => p.id === plateId) || material.plateSizes[0];
+}
