@@ -8,10 +8,11 @@ Ariad Experimental; mobilya (18 mm MDFLAM), cephe/tabela (4 mm Alüminyum Kompoz
 * **Offline tek-PC yazılımların (OptiCut / MaxCut) kör noktalarını aşar:**
   1. **Çoklu Müşteri Havuzlama & Adil Maliyet Bölüştürme:** Aynı malzemeden gelen birden fazla müşteri siparişini tek plaka havuzunda renk kodlu birleştirir ve tasarrufu alan payına göre şeffaf bölüştürür.
   2. **Akıllı Satın Alma (Plaka Ebat Yarıştırıcısı):** Piyasadaki tüm standart plaka ebatlarını paralel yarıştırıp en düşük net maliyetli satın alma ebadını önerir.
-  3. **Sıfır-Ölçüm Dijital Artık Rafı ("Önce Rafı Yak!"):** Kesim planından kalan `>=40x40 cm` temiz artıkları otomatik hesaplar, QR kodlu raf etiketi üretir ve sonraki siparişte sıfır plaka açmadan önce rafı tarar.
-  4. **Proaktif "2 cm Kuralı" Tasarım Uyarıcısı:** Son plakada 1–2 parça yüzünden yeni tam plaka açılıyorsa, ilgili parçada `<=3 cm` esnetmeyle 1 tam plaka kurtarma fırsatını tespit eder ve tek tıkla uygular.
-  5. **Usta Modu (Adım Adım İnteraktif Giyotin Rehberi):** Kesim ağacından çıkan uçtan uca düz kesim adımlarını (`1..N`) canlı animasyonlu bıçak hattı, sesli okuma (TTS) ve WhatsApp kesim emriyle operatöre sunar.
-  6. **Scope 3 Gömülü Karbon & Teklif Raporu:** Kurtarılan her plakanın net TL kârını, önlenen `kg CO2` emisyonunu ve yazdırılabilir 1 sayfalık teklif/verimlilik PDF raporunu üretir.
+  3. **Best-Fit Dijital Artık Rafı & Dinamik Depo Kapasitesi:** Kesim planından kalan temiz artıkları operatör ölçü doğrulamasıyla QR kodlu rafa kaydeder; `45×53 cm` gibi küçük siparişlerde `50×60` (`ART-104`) gibi en sıkı artığı seçer. Depo doluluğu `%70` (*Eritme*) ve `%85` (*Kritik*) eşiklerini aştığında otomatik depo eritme ve minimum artık eşiği büyütme devreye girer.
+  4. **Atölye Korumaları & Parça QR İzlenebilirliği:** Her kesilen parçada benzersiz QR kodu, istif paleti, kullanım zamanı, yüzey tipine göre etiketleme (*Termal QR* / *Arka Köşe Lazer QR*), parti (lot) renk tonu koruması (`Dış` / `İç`), FIFO 30+ gün yaşlı stok eritme, yatay istif elleçleme maliyeti, küçük parça mikro-köprüleri, hasarlı parçayı tek tıkla artıktan yeniden kesme ve 6-katmanlı CAM DXF dışa aktarımı.
+  5. **Proaktif "2 cm Kuralı" & En Az Plaka / Temiz Artık Modu:** Son plakada 1–2 parça yüzünden yeni tam plaka açılıyorsa `<=3 cm` esnetmeyle 1 tam plaka kurtarma fırsatını yakalar; ayrıca *En Az Plaka* ile *Temiz Artık Korumalı* plan arasında tek tıkla karşılaştırma sunar.
+  6. **Usta Modu (Adım Adım Giyotin Rehberi & QR Ayıklama):** Kesim adımlarını (`1..N`) canlı animasyonlu bıçak hattı, sesli okuma (TTS), WhatsApp kesim emri ve plaka bazlı QR parça ayıklama listesiyle operatöre sunar.
+  7. **Scope 3 Gömülü Karbon & Teklif Raporu:** Kurtarılan her plakanın net TL kârını, istif elleçleme maliyetini, önlenen `kg CO2` emisyonunu ve yazdırılabilir 1 sayfalık teklif/verimlilik PDF raporunu üretir.
 
 ## Kullanılan Eachlabs AI Modelleri (`https://api.eachlabs.ai`)
 Yapay zekâ asla matematiksel yerleşim veya maliyet hesabına karıştırılmaz (sıfır halüsinasyon). Eachlabs yalnızca yapılandırılmamış gerçek atölye girdileri ve görselleştirme için güvenli sunucu proxy'si (`server.mjs` + `.env`) üzerinden kullanılır:
@@ -71,9 +72,11 @@ npm run dev
 # -> http://localhost:5173
 ```
 
+> **Windows 11 Smart App Control (Uygulama Denetimi) Alternatifi:** Rollup native `.node` eklentisi engelleniyorsa `npm run dev:safe` (veya tek tıkla `start-local.bat`) saf JavaScript yerel önizleme sunucusunu `http://localhost:5173` üzerinde otomatik başlatır. Ayrıntılı teknik devir teslim notları için `HANDOFF.md` dosyasına bakın.
+
 ## Otomatik Testler
 
 ```bash
 npm test
 ```
-Deterministik 2D Giyotin motoru üzerinde üst üste binme (overlap), plaka dışına taşma, kerf aralığı, desen yönü kilidi, artık rafı tüketimi, 2 cm kuralı ve API proxy testlerini doğrular.
+Deterministik 2D Giyotin motoru üzerinde üst üste binme (overlap), plaka dışına taşma, kerf aralığı, desen yönü kilidi, Best-Fit raf tüketimi (`ART-104`), dinamik depo doluluk politikası, lot koruması, mikro-köprü, doğrulanmış artık kaydı, 6-katmanlı CAM DXF, 2 cm kuralı ve API proxy testlerini (11/11) doğrular.

@@ -63,17 +63,17 @@ GEMINI_API_KEY=
 ```
 
 ### Çalıştırma Komutları
-- **Tek Tık (Windows):** Kök dizindeki `start-local.bat` dosyasını çalıştırın (API `http://localhost:3001` + Vite `http://localhost:5173`).
+- **Tek Tık (Windows):** Kök dizindeki `start-local.bat` dosyasını çalıştırın (API `http://localhost:3001` + önce `vite`, Windows App Control engellerse otomatik saf JS `scripts/dev-preview.mjs` → `http://localhost:5173`).
 - **Manuel:**
   1. `node server.mjs` → API sunucusu (`http://localhost:3001/api/health`)
-  2. `npm.cmd run dev` → Vite geliştirme sunucusu (`http://localhost:5173`)
+  2. `npm.cmd run dev` (Vite) veya `npm.cmd run dev:safe` (`scripts/dev-preview.mjs` — sıfır native binary, `http://localhost:5173`)
 - **Birim Testleri:**
   ```powershell
   node --test tests/engine.test.mjs
   ```
 
 > **Windows 11 Smart App Control (WDAC) Notu:**
-> Bazı Windows 11 cihazlarında Uygulama Denetimi ilkesi `node_modules/@rollup/rollup-win32-x64-msvc/rollup.win32-x64-msvc.node` native eklentisini engelleyebilir. Bu bir işletim sistemi güvenlik politikasıdır; **asla devre dışı bırakılmaya çalışılmamalıdır**. `node --test` ve `node server.mjs` imzalı `node.exe` kullandığı için kısıtlama olmadan çalışır. Frontend build/dev için Smart App Control kısıtı olmayan bir Windows/macOS/Linux ortamı, WSL veya GitHub Actions kullanılabilir.
+> Bazı Windows 11 cihazlarında Uygulama Denetimi ilkesi `node_modules/@rollup/rollup-win32-x64-msvc/rollup.win32-x64-msvc.node` native eklentisini engelleyebilir. Bu bir işletim sistemi güvenlik politikasıdır; **asla devre dışı bırakılmaya çalışılmamalıdır**. Bu cihazlarda yerel geliştirme için yerleşik saf JS sunucusu `npm.cmd run dev:safe` (`scripts/dev-preview.mjs`) ve `node server.mjs` kısıtlama olmadan çalışır; üretim `vite build` doğrulaması ise `.github/workflows/ci.yml` üzerinden GitHub Actions Ubuntu runner'ında otomatik çalışır.
 
 ---
 
@@ -86,6 +86,5 @@ GEMINI_API_KEY=
 ---
 
 ## 5. Sonraki Adımlar / Açık Fikirler
-- `PurchasingView.jsx` ve `ReportView.jsx` içine istif elleçleme maliyeti ve depo kapasitesi özet satırının eklenmesi (isteğe bağlı).
 - QR tarayıcı kamera modu (mobil/tablet kamerasıyla raf QR'ı okutup doğrudan parçayı veya artığı vurgulama).
-- GitHub Actions CI iş akışı eklenerek her push'ta `node --test tests/engine.test.mjs` ve `npm run build` doğrulaması yapılması.
+- Çoklu kullanıcı eşzamanlı atölye senkronizasyonu (localStorage yerine isteğe bağlı PostgreSQL / Supabase veya SQLite arka ucu).

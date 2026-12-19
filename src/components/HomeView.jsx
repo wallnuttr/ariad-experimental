@@ -25,7 +25,12 @@ const COMPARISON_ROWS = [
   {
     feature: 'Usta kesim sırası ve artık kaydı',
     legacy: 'Statik siyah-beyaz çıktı',
-    ariad: 'Adım adım animasyonlu giyotin rehberi, sesli okuma ve sıfır-ölçüm QR rafı',
+    ariad: 'Adım adım giyotin rehberi, parça QR ayıklama ve ölçü doğrulamalı artık rafı',
+  },
+  {
+    feature: 'Depo kapasitesi, lot koruması & DXF',
+    legacy: 'Sabit depo, renk tonu ve CAM uyarısı yok',
+    ariad: '%70/%85 otomatik depo eritme, parti (lot) koruması, mikro-köprü ve 6-katmanlı DXF',
   },
 ];
 
@@ -236,7 +241,7 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewRe
             Bir hazır senaryo seçin; kerf, tıraşlama, desen kilidi ve piyasa fiyatları otomatik yüklensin.
           </p>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {DEMO_SCENARIOS.map((sc) => {
               const mat = MATERIALS.find((m) => m.id === sc.materialId) || MATERIALS[0];
               return (

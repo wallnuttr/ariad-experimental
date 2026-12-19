@@ -14,10 +14,11 @@ export default function ReportView({ result, parts }) {
   const [previewBusy, setPreviewBusy] = useState(false);
   const [previewNote, setPreviewNote] = useState('');
 
-  const { material, plate, baseline, active, savings, customerBreakdown } = result;
+  const { material, plate, baseline, active, savings, customerBreakdown, warehousePolicy } = result;
   const materialCost = active.newPlatesCostTl;
+  const handlingCost = active.totalHandlingCostTl || 0;
   const cuttingLaborCost = active.sheets.length * laborPerSheetTl;
-  const totalDirectCost = materialCost + cuttingLaborCost;
+  const totalDirectCost = materialCost + cuttingLaborCost + handlingCost;
   const quotePriceExVat = Math.round(totalDirectCost * (1 + marginPct / 100));
   const netProfitTl = quotePriceExVat - totalDirectCost;
 
@@ -168,8 +169,12 @@ export default function ReportView({ result, parts }) {
                 <div className="mt-1 font-mono-num text-[16px] font-semibold text-[#141517]">{fmtTl(materialCost)}</div>
               </div>
               <div className="rounded-md border border-[#E5E5E0] bg-[#FAF9F6] p-3">
-                <div className="text-[11px] text-[#6B6D73]">Kesim & İşçilik ({active.sheets.length} plaka/artık)</div>
-                <div className="mt-1 font-mono-num text-[16px] font-semibold text-[#141517]">{fmtTl(cuttingLaborCost)}</div>
+                <div className="text-[11px] text-[#6B6D73]">
+                  Kesim & İşçilik ({active.sheets.length} plaka{handlingCost > 0 ? ` + ${fmtTl(handlingCost)} istif` : ''})
+                </div>
+                <div className="mt-1 font-mono-num text-[16px] font-semibold text-[#141517]">
+                  {fmtTl(cuttingLaborCost + handlingCost)}
+                </div>
               </div>
             </div>
 
@@ -196,6 +201,11 @@ export default function ReportView({ result, parts }) {
                 Klasik kesime ({baseline.plates} plaka, %{baseline.wastePct} fire) kıyasla net hurda %{active.trueScrapPct} seviyesine
                 indirilmiş ve {active.remnantsUsedCount} adet raf artığı üretime geri kazandırılmıştır.
               </p>
+              {warehousePolicy && (
+                <p className="mt-1.5 border-t border-[#1E6B4C]/15 pt-1.5 font-mono-num text-[11px] text-[#4A4C52]">
+                  Depo %{warehousePolicy.occupancyPct} ({warehousePolicy.regimeLabel}) · {active.totalPiecesCount} parça QR izlenebilirlik kodu ve 6-katmanlı CAM DXF hazır.
+                </p>
+              )}
             </div>
           </div>
         </div>

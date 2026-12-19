@@ -32,8 +32,13 @@ start "Ariad API Server" cmd /k "set PATH=C:\Program Files\nodejs;%%PATH%% && no
 
 timeout /t 2 /nobreak >nul
 
-echo [3/3] Vite gelistirme sunucusu baslatiliyor (http://localhost:5173)...
-echo Not: Windows Uygulama Denetimi Rollup native eklentisini engellerse HANDOFF.md'ye bakin.
+echo [3/3] On yuz baslatiliyor (http://localhost:5173)...
 call npm.cmd run dev
+if errorlevel 1 (
+  echo.
+  echo [BILGI] Vite native eklentisi engellendi; saf JS onizleme sunucusu devreye aliniyor...
+  echo Tarayicida acin: http://localhost:5173
+  node scripts/dev-preview.mjs
+)
 
 endlocal

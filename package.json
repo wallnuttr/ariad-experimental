@@ -6,6 +6,7 @@
   "description": "Deterministic 2D Guillotine cutting optimizer, digital remnant shelf, proactive design advisor, and Eachlabs AI workshop input cockpit.",
   "scripts": {
     "dev": "vite",
+    "dev:safe": "node scripts/dev-preview.mjs",
     "build": "vite build",
     "start": "node server.mjs",
     "test": "node --test tests/engine.test.mjs"

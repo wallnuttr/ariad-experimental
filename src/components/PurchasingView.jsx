@@ -12,10 +12,24 @@ export default function PurchasingView({
   onSelectPlate,
   result,
 }) {
-  const { customerBreakdown, customerNames, material } = result;
+  const { customerBreakdown, customerNames, material, active, warehousePolicy } = result;
 
   return (
     <div className="space-y-4">
+      {(active.totalHandlingCostTl > 0 || warehousePolicy?.regime !== 'NORMAL') && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E1DB] bg-[#FAF9F6] px-4 py-2.5 text-[12px] text-[#4A4C52]">
+          <span>
+            Depo durumu:{' '}
+            <strong className="font-mono-num text-[#141517]">%{warehousePolicy?.occupancyPct}</strong>{' '}
+            ({warehousePolicy?.regimeLabel})
+          </span>
+          {active.totalHandlingCostTl > 0 && (
+            <span className="font-mono-num text-[#B8501A]">
+              Yatay istif elleçleme maliyeti: +{fmtTl(active.totalHandlingCostTl)}
+            </span>
+          )}
+        </div>
+      )}
       {/* 1. Smart Purchasing: Standard Plate Size Race */}
       <div className="rounded-lg border border-[#E5E5E0] bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
