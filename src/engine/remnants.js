@@ -91,6 +91,7 @@ export function commitGeneratedRemnants({
       id: code,
       materialId: material.id,
       label: `Kesimden kayıt · ${material.name}`,
+      batchLot: rem.batchLot || material.defaultLot || 'LOT-2026-A1',
       widthCm: rem.w,
       heightCm: rem.h,
       daysInShelf: 0,

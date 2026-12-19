@@ -5,6 +5,8 @@ import { runFullOptimization } from '../src/engine/guillotine.js';
 import { runPlateSizeComparison, findDesignFlexibilityOpportunity } from '../src/engine/advisor.js';
 import { parseOrderTextLocally } from '../src/engine/localParser.js';
 import { buildOrderSignature, commitGeneratedRemnants } from '../src/engine/remnants.js';
+import { evaluateWarehousePolicy } from '../src/engine/warehousePolicy.js';
+import { generatePlanDxf } from '../src/engine/dxfExport.js';
 import { createAppServer } from '../server.mjs';
 
 const EPS = 1e-3;
@@ -234,4 +236,63 @@ test('API proxy server serves /api/health and /api/ai/parse-order cleanly', asyn
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('Scenario 4 (Best-Fit 45x53) picks 50x60 remnant ART-104 instead of larger remnants or new plate', () => {
+  const sc = DEMO_SCENARIOS.find((s) => s.id === 'best-fit-depot-50x60');
+  assert.ok(sc);
+  const material = getMaterialById(sc.materialId);
+  const plate = getPlateById(material, sc.plateId);
+
+  const res = runFullOptimization({
+    parts: sc.parts,
+    material,
+    plate,
+    remnants: INITIAL_REMNANTS,
+    enablePooling: true,
+    enableRemnants: true,
+  });
+
+  assert.equal(res.active.newPlatesCount, 0);
+  assert.equal(res.active.remnantsUsedCount, 1);
+  assert.equal(res.active.usedRemnantIds[0], 'ART-104');
+});
+
+test('Warehouse capacity policy transitions NORMAL -> DRAIN -> CRITICAL and raises minRemnantCm', () => {
+  const normal = evaluateWarehousePolicy(INITIAL_REMNANTS, { maxRemnantCount: 20, maxRemnantAreaM2: 20 }, 40);
+  assert.equal(normal.regime, 'NORMAL');
+  assert.equal(normal.effectiveMinRemnantCm, 40);
+
+  const critical = evaluateWarehousePolicy(INITIAL_REMNANTS, { maxRemnantCount: 8, maxRemnantAreaM2: 4 }, 40);
+  assert.equal(critical.regime, 'CRITICAL');
+  assert.ok(critical.effectiveMinRemnantCm > 40);
+});
+
+test('Lot color-tone safety, per-part QR IDs, and 6-layer CAM DXF export work end-to-end', () => {
+  const sc = DEMO_SCENARIOS[0];
+  const material = getMaterialById(sc.materialId);
+  const plate = getPlateById(material, sc.plateId);
+
+  const res = runFullOptimization({
+    parts: sc.parts,
+    material,
+    plate,
+    remnants: INITIAL_REMNANTS,
+    enablePooling: true,
+    enableRemnants: true,
+  });
+
+  for (const sheet of res.active.sheets) {
+    for (const p of sheet.placed) {
+      assert.ok(p.qrCodeId && p.qrCodeId.startsWith('PRC-'));
+      if (p.surfaceGrade === 'visible') {
+        assert.equal(p.sheetLot, p.preferredLot);
+      }
+    }
+  }
+
+  const dxf = generatePlanDxf(res.active, material.name);
+  assert.ok(dxf.includes('01_SHEET_BOUNDARY'));
+  assert.ok(dxf.includes('03_PART_CUTS'));
+  assert.ok(dxf.includes('04_REMNANT_GUILLOTINE_CUT_LAST'));
 });

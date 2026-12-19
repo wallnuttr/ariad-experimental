@@ -6,11 +6,13 @@ import {
   Pause,
   Volume2,
   Share2,
+  Download,
   Check,
   Scissors,
 } from 'lucide-react';
 import SheetSvg from './SheetSvg.jsx';
 import { speakInstruction } from '../services/aiClient.js';
+import { generatePlanDxf, downloadDxf } from '../engine/dxfExport.js';
 
 export default function OperatorView({ result, selectedSheetIndex, onSelectSheetIndex }) {
   const { active, customerNames, material } = result;
@@ -100,14 +102,25 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopyWhatsApp}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141517] hover:bg-[#F6F6F3]"
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          <span>WhatsApp Planını Kopyala</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => downloadDxf(`ariad-plaka-${safeIndex + 1}.dxf`, generatePlanDxf({ sheets: [sheet] }, material.name))}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141517] hover:bg-[#F6F6F3]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>DXF İndir</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyWhatsApp}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141517] hover:bg-[#F6F6F3]"
+          >
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>WhatsApp Planını Kopyala</span>
+          </button>
+        </div>
       </div>
 
       {copiedMsg && (

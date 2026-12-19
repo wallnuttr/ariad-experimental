@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { BookmarkPlus, Check, AlertTriangle } from 'lucide-react';
+import { BookmarkPlus, Check, AlertTriangle, Download } from 'lucide-react';
 import SheetSvg, { getCustomerColor } from './SheetSvg.jsx';
+import QrModal from './QrModal.jsx';
+import { generatePlanDxf, downloadDxf } from '../engine/dxfExport.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
 
@@ -13,8 +15,10 @@ export default function CuttingView({
   onOpenOperatorForSheet,
   remnantsSavedNotice,
 }) {
-  const { baseline, active, customerNames, plate } = result;
+  const { baseline, active, customerNames, plate, material } = result;
   const [sheetFilter, setSheetFilter] = useState('all'); // 'all' | 'new' | 'remnant'
+  const [highlightedCustomer, setHighlightedCustomer] = useState(null);
+  const [qrPiece, setQrPiece] = useState(null);
 
   const visibleSheets = active.sheets.filter((s) => {
     if (sheetFilter === 'new') return !s.isRemnant;
@@ -83,15 +87,23 @@ export default function CuttingView({
         <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#4A4C52]">
           {customerNames.map((cust) => {
             const c = getCustomerColor(cust, customerNames);
+            const selected = highlightedCustomer === cust;
             return (
-              <span key={cust} className="inline-flex items-center gap-1.5">
+              <button
+                key={cust}
+                type="button"
+                onClick={() => setHighlightedCustomer(selected ? null : cust)}
+                className={`inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                  selected ? 'bg-[#141517] text-white' : 'hover:bg-[#F3F2EE]'
+                }`}
+              >
                 <span
                   aria-hidden="true"
                   className="h-2.5 w-2.5 rounded-xs border"
                   style={{ backgroundColor: c.fill, borderColor: c.stroke }}
                 />
-                <span className="font-medium text-[#141517]">{cust}</span>
-              </span>
+                <span className="font-medium">{cust}</span>
+              </button>
             );
           })}
           <span className="hidden text-[#D8D7D0] sm:inline">|</span>
@@ -120,6 +132,15 @@ export default function CuttingView({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => downloadDxf(`ariad-${material.id}-plan.dxf`, generatePlanDxf(active, material.name))}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D7D0] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#141517] transition-colors hover:border-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>DXF</span>
+          </button>
 
           {active.generatedRemnants.length > 0 && (
             <button
@@ -183,7 +204,22 @@ export default function CuttingView({
               </div>
             </div>
 
-            <SheetSvg sheet={sheet} customerNames={customerNames} maxHeightPx={340} />
+            <SheetSvg
+              sheet={sheet}
+              customerNames={customerNames}
+              highlightedCustomer={highlightedCustomer}
+              onSelectPiece={(p, s) =>
+                setQrPiece({
+                  title: 'Parça QR İzlenebilirlik Etiketi',
+                  code: p.qrCodeId || p.uid,
+                  dimensions: `${p.placedW} × ${p.placedH} cm`,
+                  subtitle: `${p.name} · ${p.customer}`,
+                  meta: `${s.label} · Parti: ${p.sheetLot || s.batchLot}`,
+                  payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}`, lot: p.sheetLot },
+                })
+              }
+              maxHeightPx={340}
+            />
 
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5E6066]">
               <span>
@@ -201,6 +237,8 @@ export default function CuttingView({
           </article>
         ))}
       </div>
+
+      <QrModal item={qrPiece} onClose={() => setQrPiece(null)} />
     </div>
   );
 }

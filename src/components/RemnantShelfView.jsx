@@ -1,47 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import QRCode from 'qrcode';
-import { BookmarkPlus, QrCode, Trash2, Printer, X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookmarkPlus, QrCode, Trash2, Check } from 'lucide-react';
+import QrModal from './QrModal.jsx';
 
 export default function RemnantShelfView({
   remnants,
   material,
   result,
+  warehouseSettings,
+  onChangeWarehouseSettings,
   onSaveGeneratedRemnants,
   remnantsAlreadySaved,
   onDeleteRemnant,
 }) {
   const [qrItem, setQrItem] = useState(null);
-  const [qrDataUrl, setQrDataUrl] = useState('');
 
   const matchingRemnants = remnants.filter((r) => r.materialId === material.id);
   const usedIds = new Set(result.active.usedRemnantIds || []);
   const generated = result.active.generatedRemnants || [];
-
-  useEffect(() => {
-    if (!qrItem) {
-      setQrDataUrl('');
-      return;
-    }
-    const payload = JSON.stringify({
-      app: 'Ariad Experimental',
-      id: qrItem.id,
-      material: material.name,
-      sizeCm: `${qrItem.widthCm}x${qrItem.heightCm}`,
-      source: qrItem.sourceJob,
-    });
-    QRCode.toDataURL(payload, { width: 200, margin: 1, color: { dark: '#141517', light: '#FFFFFF' } })
-      .then(setQrDataUrl)
-      .catch(() => setQrDataUrl(''));
-  }, [qrItem, material.name]);
-
-  useEffect(() => {
-    if (!qrItem) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setQrItem(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [qrItem]);
+  const policy = result.warehousePolicy;
 
   return (
     <div className="space-y-4">
@@ -50,7 +26,7 @@ export default function RemnantShelfView({
         <p className="text-[14px] text-[#141517]">
           Mevcut kesim planından{' '}
           <strong className="font-mono-num">
-            {generated.length} adet (≥{material.minRemnantCm}×{material.minRemnantCm}&nbsp;cm)
+            {generated.length} adet (≥{policy.effectiveMinRemnantCm}×{policy.effectiveMinRemnantCm}&nbsp;cm)
           </strong>{' '}
           temiz artık otomatik çıkarıldı.
           {remnantsAlreadySaved && (
@@ -62,7 +38,7 @@ export default function RemnantShelfView({
           type="button"
           disabled={generated.length === 0 || remnantsAlreadySaved}
           onClick={onSaveGeneratedRemnants}
-          className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B4C] focus-visible:ring-offset-2 ${
+          className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6B4C] focus-visible:ring-offset-2 ${
             remnantsAlreadySaved
               ? 'border border-[#1E6B4C]/30 bg-white text-[#1E6B4C] opacity-80'
               : 'bg-[#1E6B4C] text-white hover:bg-[#17543B] disabled:opacity-40'
@@ -82,6 +58,50 @@ export default function RemnantShelfView({
         </button>
       </div>
 
+      {/* Quiet 1-line warehouse capacity & dynamic policy bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E1DB] bg-white px-4 py-3 text-[13px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-medium text-[#141517]">
+            Depo doluluğu:{' '}
+            <strong
+              className={`font-mono-num ${
+                policy.regime === 'CRITICAL'
+                  ? 'text-[#A33622]'
+                  : policy.regime === 'DRAIN'
+                    ? 'text-[#B8501A]'
+                    : 'text-[#1E6B4C]'
+              }`}
+            >
+              %{policy.occupancyPct}
+            </strong>
+          </span>
+          <span className="text-[#5E6066]">{policy.regimeLabel}</span>
+          <span className="font-mono-num text-[12px] text-[#5E6066]">
+            {policy.activeCount}/{policy.maxCount} adet · {policy.activeAreaM2}/{policy.maxAreaM2}&nbsp;m² · +
+            {(policy.remnantTrimBufferCm * 10).toFixed(0)}&nbsp;mm kenar payı
+          </span>
+        </div>
+
+        <label className="flex items-center gap-2 text-[12px] text-[#5E6066]">
+          <span>Raf limiti</span>
+          <input
+            type="number"
+            name="maxRemnantCount"
+            autoComplete="off"
+            min="3"
+            max="50"
+            value={warehouseSettings.maxRemnantCount}
+            onChange={(e) =>
+              onChangeWarehouseSettings({
+                ...warehouseSettings,
+                maxRemnantCount: Math.max(3, Number(e.target.value) || 12),
+              })
+            }
+            className="w-16 rounded border border-[#D8D7D0] bg-[#FAF9F6] px-2 py-1 text-right font-mono-num text-[12px] text-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+          />
+        </label>
+      </div>
+
       {/* Shelf grid */}
       <div className="rounded-lg border border-[#E2E1DB] bg-white p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -89,7 +109,7 @@ export default function RemnantShelfView({
             Dijital Artık Rafı — {material.name} ({matchingRemnants.length} parça)
           </h3>
           <span className="text-[12px] text-[#5E6066]">
-            Sonraki siparişlerde sıfır plaka açmadan önce otomatik taranır.
+            Görünür parçalarda parti (lot) uyumu korunur; sıkı eşleşen artık önceliklidir.
           </span>
         </div>
 
@@ -121,7 +141,9 @@ export default function RemnantShelfView({
                           <span className="text-[12px] font-medium text-[#1E6B4C]">Bu kesimde yakıldı</span>
                         )}
                       </div>
-                      <div className="mt-0.5 truncate text-[12px] text-[#5E6066]">{rem.sourceJob}</div>
+                      <div className="mt-0.5 truncate text-[12px] text-[#5E6066]">
+                        {rem.sourceJob} · {rem.batchLot || material.defaultLot} · {rem.daysInShelf}g
+                      </div>
                     </div>
 
                     <button
@@ -135,8 +157,8 @@ export default function RemnantShelfView({
                     </button>
                   </div>
 
-                  <div className="mt-3 flex items-baseline justify-between border-t border-[#E8E7E1] pt-3">
-                    <div>
+                  <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[#E8E7E1] pt-3">
+                    <div className="min-w-0">
                       <span className="font-mono-num text-[15px] font-semibold text-[#141517]">
                         {rem.widthCm} × {rem.heightCm}&nbsp;cm
                       </span>
@@ -146,7 +168,16 @@ export default function RemnantShelfView({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setQrItem(rem)}
+                      onClick={() =>
+                        setQrItem({
+                          title: 'Yazdırılabilir Raf QR Etiketi',
+                          code: rem.id,
+                          dimensions: `${rem.widthCm} × ${rem.heightCm} cm`,
+                          subtitle: `${material.name} · ${rem.sourceJob}`,
+                          meta: `Parti: ${rem.batchLot || material.defaultLot}`,
+                          payload: { id: rem.id, material: material.name, size: `${rem.widthCm}x${rem.heightCm}`, lot: rem.batchLot },
+                        })
+                      }
                       className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-[#D8D7D0] bg-white px-2.5 py-1 text-[12px] font-medium text-[#141517] transition-colors hover:bg-[#141517] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
                     >
                       <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
@@ -160,71 +191,7 @@ export default function RemnantShelfView({
         )}
       </div>
 
-      {/* Printable QR Modal */}
-      {qrItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="qr-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overscroll-contain"
-        >
-          <div className="w-full max-w-[360px] rounded-lg border border-[#E2E1DB] bg-white p-5">
-            <div className="flex items-center justify-between">
-              <h4 id="qr-modal-title" className="text-[14px] font-semibold text-[#141517]">
-                Yazdırılabilir Raf QR Etiketi
-              </h4>
-              <button
-                type="button"
-                aria-label="Etiket penceresini kapat"
-                onClick={() => setQrItem(null)}
-                className="rounded p-1 text-[#5E6066] hover:bg-[#F3F2EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex flex-col items-center rounded-md border border-[#141517] bg-white p-4 text-center">
-              <div className="text-[12px] font-medium text-[#5E6066]" translate="no">
-                Ariad Experimental
-              </div>
-              <div className="mt-1 font-mono-num text-[18px] font-bold text-[#141517]">{qrItem.id}</div>
-              {qrDataUrl && (
-                <img
-                  src={qrDataUrl}
-                  alt={`${qrItem.id} QR kodu`}
-                  width={160}
-                  height={160}
-                  className="my-3 h-40 w-40"
-                />
-              )}
-              <div className="font-mono-num text-[15px] font-semibold text-[#141517]">
-                {qrItem.widthCm} × {qrItem.heightCm}&nbsp;cm
-              </div>
-              <div className="mt-0.5 text-[12px] text-[#4A4C52]">
-                {material.name} · {qrItem.sourceJob}
-              </div>
-            </div>
-
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setQrItem(null)}
-                className="rounded-md border border-[#D8D7D0] px-3 py-1.5 text-[13px] font-medium text-[#3F4147]"
-              >
-                Kapat
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3.5 py-1.5 text-[13px] font-medium text-white"
-              >
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Yazdır</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <QrModal item={qrItem} onClose={() => setQrItem(null)} />
     </div>
   );
 }

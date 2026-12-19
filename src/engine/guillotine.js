@@ -6,9 +6,11 @@
  * - Önce dijital artık rafını (remnants) tarar, kalanları yeni plakalara yerleştirir.
  */
 
+import { evaluateWarehousePolicy, DEFAULT_WAREHOUSE_SETTINGS } from './warehousePolicy.js';
+
 const EPS = 1e-6;
 
-export function expandParts(parts) {
+export function expandParts(parts, defaultLot = 'LOT-2026-A1') {
   const expanded = [];
   for (const part of parts) {
     const qty = Math.max(0, Math.floor(Number(part.qty) || 0));
@@ -16,20 +18,31 @@ export function expandParts(parts) {
     const heightCm = Number(part.heightCm) || 0;
     if (qty <= 0 || widthCm <= 0 || heightCm <= 0) continue;
     for (let i = 0; i < qty; i += 1) {
+      const uid = `${part.id}-${i + 1}`;
       expanded.push({
-        uid: `${part.id}-${i + 1}`,
+        uid,
+        qrCodeId: `PRC-${String(uid).toUpperCase()}`,
         partId: part.id,
         customer: (part.customer || 'Genel Sipariş').trim(),
         name: (part.name || 'Parça').trim(),
         widthCm,
         heightCm,
         grainLock: Boolean(part.grainLock),
+        surfaceGrade: part.surfaceGrade || 'visible',
+        preferredLot: part.preferredLot || defaultLot,
         instanceIndex: i + 1,
         totalQty: qty,
       });
     }
   }
   return expanded;
+}
+
+function isLotCompatible(piece, bin) {
+  if (piece.surfaceGrade === 'visible' && piece.preferredLot && bin.batchLot) {
+    return piece.preferredLot === bin.batchLot;
+  }
+  return true;
 }
 
 function getCandidateOrientations(piece, rect) {
@@ -179,8 +192,20 @@ function splitFreeRect(rect, pw, ph, kerfCm, splitRule, sheetIndex, pieceLabel, 
   return { newRects, cuts };
 }
 
-function createSheetBin({ index, widthCm, heightCm, trimCm, isRemnant, remnantId, label, priceTl }) {
-  const effectiveTrim = isRemnant ? 0 : trimCm;
+function createSheetBin({
+  index,
+  widthCm,
+  heightCm,
+  trimCm,
+  remnantTrimBufferCm = 0,
+  isRemnant,
+  remnantId,
+  label,
+  priceTl,
+  batchLot = 'LOT-2026-A1',
+  daysInShelf = 0,
+}) {
+  const effectiveTrim = isRemnant ? remnantTrimBufferCm : trimCm;
   return {
     index,
     widthCm,
@@ -189,6 +214,8 @@ function createSheetBin({ index, widthCm, heightCm, trimCm, isRemnant, remnantId
     isRemnant,
     remnantId: remnantId || null,
     label,
+    batchLot,
+    daysInShelf: Number(daysInShelf) || 0,
     priceTl: isRemnant ? 0 : priceTl,
     placed: [],
     cutSteps: [],
@@ -231,14 +258,16 @@ function runSingleStrategy({
   plate,
   kerfCm,
   trimCm,
+  remnantTrimBufferCm,
   minRemnantCm,
   remnants,
   useRemnants,
+  defaultLot,
+  warehousePolicy,
   sortRule,
   splitRule,
 }) {
   const ordered = sortPieces(expandedPieces, sortRule);
-  const sheets = [];
   const unplaced = [];
   const stepCounter = {
     value: 0,
@@ -248,20 +277,23 @@ function runSingleStrategy({
     },
   };
 
-  // Pre-seed candidate remnant bins if enabled (only kept if at least 1 piece lands on them!)
+  // Pre-seed candidate remnant bins sorted by area asc (tightest Best-Fit first!)
   const candidateRemnants = useRemnants
     ? [...remnants]
-        .sort((a, b) => a.widthCm * a.heightCm - b.widthCm * b.heightCm) // try burning smaller matching remnants first
+        .sort((a, b) => a.widthCm * a.heightCm - b.widthCm * b.heightCm)
         .map((r, idx) =>
           createSheetBin({
             index: idx,
             widthCm: r.widthCm,
             heightCm: r.heightCm,
             trimCm: 0,
+            remnantTrimBufferCm,
             isRemnant: true,
             remnantId: r.id,
             label: `${r.id} (${r.widthCm}×${r.heightCm} cm Raf Artığı)`,
             priceTl: 0,
+            batchLot: r.batchLot || defaultLot,
+            daysInShelf: r.daysInShelf || 0,
           })
         )
     : [];
@@ -271,16 +303,19 @@ function runSingleStrategy({
   for (const piece of ordered) {
     let bestChoice = null;
 
-    // 1. Always check active remnants (already started or unused candidates) first so we burn shelf before opening new plates
+    // 1. Check compatible shelf remnants first (lot-safe + tightest fit + aged drain preference in DRAIN/CRITICAL)
     if (useRemnants) {
       for (const bin of candidateRemnants) {
+        if (!isLotCompatible(piece, bin)) continue;
         for (let rIdx = 0; rIdx < bin.freeRects.length; rIdx += 1) {
           const rect = bin.freeRects[rIdx];
           const orientations = getCandidateOrientations(piece, rect);
           for (const opt of orientations) {
-            // Prefer already-used remnant bins slightly, then tightest fit
             const usedBonus = bin.placed.length > 0 ? -500000 : 0;
-            const score = usedBonus + scoreFit(rect, opt.w, opt.h);
+            const agedDrainBonus =
+              warehousePolicy?.regime !== 'NORMAL' && bin.daysInShelf >= 30 ? -150000 : 0;
+            const leftoverAreaPenalty = (rect.w * rect.h - opt.w * opt.h) * 20;
+            const score = usedBonus + agedDrainBonus + leftoverAreaPenalty + scoreFit(rect, opt.w, opt.h);
             if (!bestChoice || score < bestChoice.score) {
               bestChoice = { bin, rIdx, opt, score };
             }
@@ -316,6 +351,7 @@ function runSingleStrategy({
         remnantId: null,
         label: `Yeni Plaka #${activeNewSheets.length + 1} (${plate.widthCm}×${plate.heightCm} cm)`,
         priceTl: plate.priceTl,
+        batchLot: piece.preferredLot || defaultLot,
       });
 
       const rect = freshBin.freeRects[0];
@@ -324,7 +360,6 @@ function runSingleStrategy({
         unplaced.push(piece);
         continue;
       }
-      // Pick orientation with best fit
       orientations.sort((a, b) => scoreFit(rect, a.w, a.h) - scoreFit(rect, b.w, b.h));
       activeNewSheets.push(freshBin);
       bestChoice = { bin: freshBin, rIdx: 0, opt: orientations[0], score: 0 };
@@ -339,6 +374,7 @@ function runSingleStrategy({
       placedW: +opt.w.toFixed(3),
       placedH: +opt.h.toFixed(3),
       rotated: opt.rotated,
+      sheetLot: bin.batchLot,
     };
     bin.placed.push(placedItem);
 
@@ -395,6 +431,7 @@ function runSingleStrategy({
           h: +r.h.toFixed(1),
           areaCm2: Math.round(area),
           fromSheetLabel: sheet.label,
+          batchLot: sheet.batchLot,
         };
         cleanRects.push(cleanObj);
         generatedRemnants.push(cleanObj);
@@ -450,11 +487,15 @@ export function packGuillotine({
   plate,
   kerfCm,
   trimCm,
+  remnantTrimBufferCm = DEFAULT_WAREHOUSE_SETTINGS.remnantTrimBufferCm,
   minRemnantCm = 40,
   remnants = [],
   useRemnants = false,
+  defaultLot = 'LOT-2026-A1',
+  warehousePolicy = null,
 }) {
-  const expandedPieces = expandParts(parts);
+  const expandedPieces = expandParts(parts, defaultLot);
+  const effectiveMinRemnant = warehousePolicy ? warehousePolicy.effectiveMinRemnantCm : minRemnantCm;
   const usablePlateArea = Math.max(1, (plate.widthCm - 2 * trimCm) * (plate.heightCm - 2 * trimCm));
   const totalPartsAreaCm2 = expandedPieces.reduce((acc, p) => acc + p.widthCm * p.heightCm, 0);
   const theoreticalMinPlates = totalPartsAreaCm2 > 0 ? Math.ceil(totalPartsAreaCm2 / usablePlateArea) : 0;
@@ -494,9 +535,12 @@ export function packGuillotine({
         plate,
         kerfCm,
         trimCm,
-        minRemnantCm,
+        remnantTrimBufferCm,
+        minRemnantCm: effectiveMinRemnant,
         remnants,
         useRemnants,
+        defaultLot,
+        warehousePolicy,
         sortRule,
         splitRule,
       });
@@ -547,10 +591,13 @@ export function runFullOptimization({
   enableRemnants = true,
   kerfCmOverride = null,
   trimCmOverride = null,
+  warehouseSettings = DEFAULT_WAREHOUSE_SETTINGS,
 }) {
   const kerfCm = kerfCmOverride ?? material.kerfCm;
   const trimCm = trimCmOverride ?? material.trimCm;
+  const defaultLot = material.defaultLot || 'LOT-2026-A1';
   const matchingRemnants = remnants.filter((r) => r.materialId === material.id);
+  const warehousePolicy = evaluateWarehousePolicy(matchingRemnants, warehouseSettings, material.minRemnantCm);
 
   // Group parts by customer
   const customerMap = new Map();
@@ -600,9 +647,12 @@ export function runFullOptimization({
       plate,
       kerfCm,
       trimCm,
+      remnantTrimBufferCm: warehousePolicy.remnantTrimBufferCm,
       minRemnantCm: material.minRemnantCm,
       remnants: matchingRemnants,
       useRemnants: enableRemnants,
+      defaultLot,
+      warehousePolicy,
     });
   } else {
     // Cut each customer separately, optionally using remnants sequentially
@@ -705,6 +755,7 @@ export function runFullOptimization({
     kerfCm,
     trimCm,
     customerNames,
+    warehousePolicy,
     baseline: {
       plates: baselinePlates,
       costTl: baselineCostTl,

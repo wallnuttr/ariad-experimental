@@ -12,6 +12,8 @@ export default function SheetSvg({
   activeCutStep = null,
   completedStepCount = 0,
   showAllSteps = false,
+  highlightedCustomer = null,
+  onSelectPiece = null,
   maxHeightPx = 360,
 }) {
   const pad = 16;
@@ -117,8 +119,15 @@ export default function SheetSvg({
             const maxByHeight = p.placedH * (showSub ? 0.18 : 0.28);
             const fontSize = Math.min(6.8, Math.max(3.4, Math.min(maxByWidth, maxByHeight)));
 
+            const dimmed = highlightedCustomer && p.customer !== highlightedCustomer;
             return (
-              <g key={p.uid}>
+              <g
+                key={p.uid}
+                opacity={dimmed ? 0.25 : 1}
+                onClick={onSelectPiece ? () => onSelectPiece(p, sheet) : undefined}
+                className={onSelectPiece ? 'cursor-pointer' : undefined}
+              >
+                <title>{`${p.name} (${p.customer}) · ${p.placedW}×${p.placedH} cm · ${p.qrCodeId || p.uid}`}</title>
                 <rect
                   x={p.x}
                   y={p.y}

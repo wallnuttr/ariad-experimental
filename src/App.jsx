@@ -16,6 +16,7 @@ import {
   buildOrderSignature,
   commitGeneratedRemnants,
 } from './engine/remnants.js';
+import { loadWarehouseSettings, saveWarehouseSettings, DEFAULT_WAREHOUSE_SETTINGS } from './engine/warehousePolicy.js';
 import { fetchHealth } from './services/aiClient.js';
 
 import Header from './components/Header.jsx';
@@ -63,6 +64,7 @@ export default function App() {
   const [enablePooling, setEnablePooling] = useState(true);
   const [enableRemnants, setEnableRemnants] = useState(true);
   const [remnants, setRemnants] = useState(() => loadRemnants());
+  const [warehouseSettings, setWarehouseSettings] = useState(() => loadWarehouseSettings());
   const [savedPlanSignatures, setSavedPlanSignatures] = useState(() => loadSavedPlanSignatures());
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0);
   const [health, setHealth] = useState({ ok: false, eachlabsConfigured: false, geminiConfigured: false });
@@ -128,8 +130,9 @@ export default function App() {
         enableRemnants,
         kerfCmOverride: kerfCm,
         trimCmOverride: trimCm,
+        warehouseSettings,
       }),
-    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]
+    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm, warehouseSettings]
   );
 
   // Unique signature for the current plan's generated remnants (prevents infinite duplicate clicks!)
@@ -252,6 +255,8 @@ export default function App() {
   function handleResetAll() {
     const fresh = resetRemnants();
     setRemnants(fresh);
+    setWarehouseSettings({ ...DEFAULT_WAREHOUSE_SETTINGS });
+    saveWarehouseSettings(DEFAULT_WAREHOUSE_SETTINGS);
     setSavedPlanSignatures([]);
     handleSelectScenario(activeScenarioId);
   }
@@ -379,6 +384,11 @@ export default function App() {
                     remnants={remnants}
                     material={material}
                     result={result}
+                    warehouseSettings={warehouseSettings}
+                    onChangeWarehouseSettings={(next) => {
+                      setWarehouseSettings(next);
+                      saveWarehouseSettings(next);
+                    }}
                     onSaveGeneratedRemnants={handleSaveGeneratedRemnants}
                     remnantsAlreadySaved={remnantsAlreadySaved}
                     onDeleteRemnant={handleDeleteRemnant}
