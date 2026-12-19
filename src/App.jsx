@@ -63,12 +63,15 @@ export default function App() {
   const [trimCm, setTrimCm] = useState(defaultMat.trimCm);
   const [enablePooling, setEnablePooling] = useState(true);
   const [enableRemnants, setEnableRemnants] = useState(true);
+  const [optimizationMode, setOptimizationMode] = useState('min-plates'); // 'min-plates' | 'clean-remnant'
   const [remnants, setRemnants] = useState(() => loadRemnants());
   const [warehouseSettings, setWarehouseSettings] = useState(() => loadWarehouseSettings());
   const [savedPlanSignatures, setSavedPlanSignatures] = useState(() => loadSavedPlanSignatures());
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0);
+  const [pickedUids, setPickedUids] = useState(() => new Set());
   const [health, setHealth] = useState({ ok: false, eachlabsConfigured: false, geminiConfigured: false });
   const [remnantsSavedNotice, setRemnantsSavedNotice] = useState('');
+  const [emergencyNotice, setEmergencyNotice] = useState('');
 
   useEffect(() => {
     fetchHealth().then(setHealth);
@@ -128,11 +131,12 @@ export default function App() {
         remnants: eligibleRemnants,
         enablePooling,
         enableRemnants,
+        optimizationMode,
         kerfCmOverride: kerfCm,
         trimCmOverride: trimCm,
         warehouseSettings,
       }),
-    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm, warehouseSettings]
+    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, optimizationMode, kerfCm, trimCm, warehouseSettings]
   );
 
   // Unique signature for the current plan's generated remnants (prevents infinite duplicate clicks!)
@@ -181,8 +185,11 @@ export default function App() {
     setParts(sc.parts.map((p) => ({ ...p })));
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
+    setOptimizationMode('min-plates');
+    setPickedUids(new Set());
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
+    setEmergencyNotice('');
   }
 
   function handleLaunchScenarioFromHome(scenarioId) {
@@ -224,7 +231,72 @@ export default function App() {
     }
   }
 
-  function handleSaveGeneratedRemnants() {
+  function handleTogglePick(uid) {
+    setPickedUids((prev) => {
+      const next = new Set(prev);
+      if (next.has(uid)) next.delete(uid);
+      else next.add(uid);
+      return next;
+    });
+  }
+
+  function handleEmergencyRecut(piece) {
+    const recutId = `recut-${Date.now()}`;
+    setParts((prev) => [
+      {
+        id: recutId,
+        customer: piece.customer,
+        name: `Yedek · ${piece.name}`,
+        widthCm: piece.widthCm,
+        heightCm: piece.heightCm,
+        qty: 1,
+        grainLock: piece.grainLock,
+        priority: 1,
+        dueDate: 'Acil Yedek · Hemen',
+        stagingArea: piece.stagingArea || `Palet · ${piece.customer}`,
+        surfaceGrade: piece.surfaceGrade || 'visible',
+        preferredLot: piece.preferredLot || material.defaultLot,
+        nextOperation: piece.nextOperation || 'Hızlı Telafi → Montaj',
+      },
+      ...prev,
+    ]);
+    setEnableRemnants(true);
+    setEmergencyNotice(
+      `Hasarlı parça (${piece.name} · ${piece.widthCm}×${piece.heightCm} cm) için acil yedek kesim eklendi — uyumlu raf artığı taranıyor.`
+    );
+    setTimeout(() => setEmergencyNotice(''), 6000);
+  }
+
+  function handleLiquidateAgedRemnant(remnant) {
+    const safeW = Math.max(18, +(remnant.widthCm - 2).toFixed(1));
+    const safeH = Math.max(18, +(remnant.heightCm - 2).toFixed(1));
+    setParts((prev) => [
+      ...prev,
+      {
+        id: `liq-${Date.now()}`,
+        customer: 'İç Stok Eritme',
+        name: `Standart İç Raf (${remnant.id})`,
+        widthCm: safeW,
+        heightCm: safeH,
+        qty: 1,
+        grainLock: false,
+        priority: 3,
+        dueDate: 'Stok Eritme · Bu Hafta',
+        stagingArea: 'Palet S-0 · İç Stok',
+        surfaceGrade: 'internal',
+        preferredLot: remnant.batchLot || material.defaultLot,
+        nextOperation: 'İç İskelet / Yedek Raf Deposu',
+      },
+    ]);
+    setEnableRemnants(true);
+    setActiveTab('cutting');
+    setEmergencyNotice(
+      `30+ günlük ${remnant.id} (${remnant.widthCm}×${remnant.heightCm} cm) artığını eritmek için iç stok kesimi plana eklendi.`
+    );
+    setTimeout(() => setEmergencyNotice(''), 6000);
+  }
+
+  function handleSaveGeneratedRemnants(verifiedOverrides = null) {
     const { added, nextRemnants, nextSignatures, alreadySaved } = commitGeneratedRemnants({
       existingRemnants: remnants,
       savedPlanSignatures,
@@ -232,16 +304,24 @@ export default function App() {
       orderSignature,
       material,
       generatedRemnants: result.active.generatedRemnants || [],
+      verifiedOverrides,
     });
 
-    if (alreadySaved || added.length === 0) return;
+    if (alreadySaved) return;
+    if (added.length === 0) {
+      setSavedPlanSignatures(nextSignatures);
+      savePlanSignatures(nextSignatures);
+      setRemnantsSavedNotice('Seçili artıklar hurda olarak ayrıldı; rafa yeni kayıt yapılmadı.');
+      setTimeout(() => setRemnantsSavedNotice(''), 5000);
+      return;
+    }
 
     setRemnants(nextRemnants);
     saveRemnants(nextRemnants);
     setSavedPlanSignatures(nextSignatures);
     savePlanSignatures(nextSignatures);
     setRemnantsSavedNotice(
-      `${added.length} temiz artık (${added.map((a) => a.id).join(', ')}) rafa kaydedildi.`
+      `${added.length} doğrulanmış artık (${added.map((a) => a.id).join(', ')}) rafa kaydedildi.`
     );
     setTimeout(() => setRemnantsSavedNotice(''), 5000);
   }
@@ -295,6 +375,7 @@ export default function App() {
               result={result}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
+              onOpenRemnantsTab={() => setActiveTab('remnants')}
             />
 
             <main className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row">
@@ -359,6 +440,12 @@ export default function App() {
                       setActiveTab('operator');
                     }}
                     remnantsSavedNotice={remnantsSavedNotice}
+                    emergencyNotice={emergencyNotice}
+                    optimizationMode={optimizationMode}
+                    onChangeOptimizationMode={setOptimizationMode}
+                    pickedUids={pickedUids}
+                    onTogglePick={handleTogglePick}
+                    onEmergencyRecut={handleEmergencyRecut}
                   />
                 )}
 
@@ -367,6 +454,9 @@ export default function App() {
                     result={result}
                     selectedSheetIndex={selectedSheetIndex}
                     onSelectSheetIndex={setSelectedSheetIndex}
+                    pickedUids={pickedUids}
+                    onTogglePick={handleTogglePick}
+                    onEmergencyRecut={handleEmergencyRecut}
                   />
                 )}
 
@@ -392,6 +482,7 @@ export default function App() {
                     onSaveGeneratedRemnants={handleSaveGeneratedRemnants}
                     remnantsAlreadySaved={remnantsAlreadySaved}
                     onDeleteRemnant={handleDeleteRemnant}
+                    onLiquidateAgedRemnant={handleLiquidateAgedRemnant}
                   />
                 )}
 

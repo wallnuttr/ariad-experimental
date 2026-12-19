@@ -9,12 +9,21 @@ import {
   Download,
   Check,
   Scissors,
+  QrCode,
 } from 'lucide-react';
 import SheetSvg from './SheetSvg.jsx';
+import QrModal from './QrModal.jsx';
 import { speakInstruction } from '../services/aiClient.js';
 import { generatePlanDxf, downloadDxf } from '../engine/dxfExport.js';
 
-export default function OperatorView({ result, selectedSheetIndex, onSelectSheetIndex }) {
+export default function OperatorView({
+  result,
+  selectedSheetIndex,
+  onSelectSheetIndex,
+  pickedUids,
+  onTogglePick,
+  onEmergencyRecut,
+}) {
   const { active, customerNames, material } = result;
   const sheets = active.sheets;
   const safeIndex = Math.min(selectedSheetIndex, Math.max(0, sheets.length - 1));
@@ -24,6 +33,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
   const [playing, setPlaying] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [copiedMsg, setCopiedMsg] = useState('');
+  const [selectedPiece, setSelectedPiece] = useState(null);
 
   useEffect(() => {
     setStepIdx(0);
@@ -150,6 +160,8 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
             customerNames={customerNames}
             activeCutStep={currentStep}
             completedStepCount={stepIdx}
+            pickedUids={pickedUids}
+            onSelectPiece={(p) => setSelectedPiece(p)}
             maxHeightPx={460}
           />
 
@@ -277,6 +289,91 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
           </div>
         </div>
       </div>
+
+      {/* Per-sheet QR Digital Picking & Sorting Catalog */}
+      <div className="rounded-lg border border-[#E5E5E0] bg-white p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h4 className="text-[13px] font-semibold text-[#141517]">
+            Bu Plakadan Çıkan Parçalar · QR Ayıklama Listesi ({sheet.placed.length} parça)
+          </h4>
+          <span className="font-mono-num text-[12px] text-[#5E6066]">
+            {sheet.placed.filter((p) => pickedUids?.has(p.uid)).length} / {sheet.placed.length} ayıklandı
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {sheet.placed.map((p) => {
+            const isPicked = pickedUids?.has(p.uid);
+            return (
+              <div
+                key={p.uid}
+                className={`flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-[12px] transition-colors ${
+                  isPicked ? 'border-[#1E6B4C]/40 bg-[#F5FAF7]' : 'border-[#ECEBE6] bg-[#FAF9F6]'
+                }`}
+              >
+                <label className="flex min-w-0 cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(isPicked)}
+                    onChange={() => onTogglePick?.(p.uid)}
+                    className="mt-0.5 h-3.5 w-3.5 accent-[#1E6B4C]"
+                  />
+                  <div className="min-w-0">
+                    <div className={`truncate font-medium ${isPicked ? 'text-[#1E6B4C] line-through' : 'text-[#141517]'}`}>
+                      {p.name} · {p.placedW}×{p.placedH}
+                    </div>
+                    <div className="truncate text-[11px] text-[#5E6066]">
+                      {p.customer} → {p.stagingArea} ({p.dueDate})
+                    </div>
+                  </div>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedPiece(p)}
+                  title="QR Etiket & Hasarlı Yeniden Kesim"
+                  className="inline-flex shrink-0 items-center gap-1 rounded border border-[#D8D7D0] bg-white px-2 py-1 text-[11px] font-medium text-[#141517] hover:bg-[#141517] hover:text-white"
+                >
+                  <QrCode className="h-3 w-3" aria-hidden="true" />
+                  <span>QR</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <QrModal
+        item={
+          selectedPiece
+            ? {
+                title: 'Parça QR İzlenebilirlik Etiketi',
+                code: selectedPiece.qrCodeId || selectedPiece.uid,
+                dimensions: `${selectedPiece.placedW} × ${selectedPiece.placedH} cm`,
+                subtitle: `${selectedPiece.name} · ${selectedPiece.customer}`,
+                meta: `${sheet.label} · Parti: ${selectedPiece.sheetLot || sheet.batchLot} · Sıra #${selectedPiece.cutOrder || 1}`,
+                storageLocation: selectedPiece.stagingArea || `Palet · ${selectedPiece.customer}`,
+                scheduledUse: `${selectedPiece.dueDate || 'Planlı sevkiyat'} (${selectedPiece.nextOperation || 'Montaj'})`,
+                labelingMode:
+                  selectedPiece.labelingMode ||
+                  (selectedPiece.surfaceGrade === 'internal' ? 'Arka Köşe Lazer QR' : 'Termal Yapışkanlı QR'),
+                isPicked: pickedUids?.has(selectedPiece.uid),
+                onTogglePick: onTogglePick ? () => onTogglePick(selectedPiece.uid) : undefined,
+                onEmergencyRecut: onEmergencyRecut ? () => onEmergencyRecut(selectedPiece) : undefined,
+                payload: {
+                  id: selectedPiece.qrCodeId,
+                  customer: selectedPiece.customer,
+                  name: selectedPiece.name,
+                  size: `${selectedPiece.placedW}x${selectedPiece.placedH}`,
+                  lot: selectedPiece.sheetLot,
+                  staging: selectedPiece.stagingArea,
+                  due: selectedPiece.dueDate,
+                },
+              }
+            : null
+        }
+        onClose={() => setSelectedPiece(null)}
+      />
     </div>
   );
 }

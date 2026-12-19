@@ -3,8 +3,14 @@ import { DEMO_SCENARIOS } from '../data/presets.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
 
-export default function KpiStrip({ result, activeScenarioId, onSelectScenario }) {
-  const { baseline, active, savings } = result;
+export default function KpiStrip({ result, activeScenarioId, onSelectScenario, onOpenRemnantsTab }) {
+  const { baseline, active, savings, warehousePolicy } = result;
+  const depotTone =
+    warehousePolicy?.regime === 'CRITICAL'
+      ? 'text-[#A33622]'
+      : warehousePolicy?.regime === 'DRAIN'
+        ? 'text-[#B8501A]'
+        : 'text-[#1E6B4C]';
 
   return (
     <section className="no-print border-b border-[#E5E4DE] bg-white">
@@ -38,6 +44,27 @@ export default function KpiStrip({ result, activeScenarioId, onSelectScenario })
             </span>
             <span className="ml-1 text-[12px] text-[#5E6066]">kullanıldı</span>
           </div>
+
+          {warehousePolicy && (
+            <button
+              type="button"
+              onClick={onOpenRemnantsTab}
+              className="text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+              title={warehousePolicy.regimeLabel}
+            >
+              <span className="text-[12px] text-[#5E6066]">Depo </span>
+              <span className={`font-mono-num text-[17px] font-semibold ${depotTone}`}>
+                %{warehousePolicy.occupancyPct}
+              </span>
+              <span className="ml-1 text-[12px] text-[#5E6066]">
+                {warehousePolicy.regime === 'CRITICAL'
+                  ? '· Kritik'
+                  : warehousePolicy.regime === 'DRAIN'
+                    ? '· Eritme'
+                    : '· Normal'}
+              </span>
+            </button>
+          )}
 
           <div>
             <span className="text-[12px] text-[#5E6066]">Önlenen karbon </span>

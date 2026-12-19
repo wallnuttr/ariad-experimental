@@ -1,7 +1,7 @@
 /**
  * 6-Katmanlı CAM DXF dışa aktarıcı (tarayıcıda sıfır bağımlılık, mm ölçekli).
- * Katmanlar: 01_SHEET_BOUNDARY, 03_PART_CUTS, 04_REMNANT_GUILLOTINE_CUT_LAST,
- *            05_LASER_ETCH_QR_BACKSIDE, 06_MICRO_HOLDING_TABS
+ * Katmanlar: 01_SHEET_BOUNDARY, 02_INNER_FEATURES_FIRST, 03_PART_CUTS,
+ *            04_REMNANT_GUILLOTINE_CUT_LAST, 05_LASER_ETCH_QR_BACKSIDE, 06_MICRO_HOLDING_TABS
  */
 
 export function generatePlanDxf(activePlan, materialName = 'Malzeme') {
@@ -31,17 +31,30 @@ export function generatePlanDxf(activePlan, materialName = 'Malzeme') {
     rect(ox, 0, sw, sh, '01_SHEET_BOUNDARY');
     text(`${sheet.label} | ${materialName} | ${sheet.batchLot || 'LOT-2026-A1'}`, ox, sh + 40, 22, '05_LASER_ETCH_QR_BACKSIDE');
 
-    for (const p of sheet.placed || []) {
+    // Inside-out safe order: smaller parts & inner reference marks first, then perimeter cuts
+    const orderedPlaced = [...(sheet.placed || [])].sort(
+      (a, b) => (a.cutOrder || 999) - (b.cutOrder || 999)
+    );
+
+    for (const p of orderedPlaced) {
       const px = ox + p.x * MM;
       const py = sh - (p.y + p.placedH) * MM;
       const pw = p.placedW * MM;
       const ph = p.placedH * MM;
       rect(px, py, pw, ph, '03_PART_CUTS');
 
+      // Reference datum mark on inner layer for CNC indexing
+      circle(px + 20, py + 20, 2.5, '02_INNER_FEATURES_FIRST');
+
       if (p.surfaceGrade === 'internal') {
         text(`${p.qrCodeId || p.uid} (${p.customer})`, px + 15, py + ph / 2, 14, '05_LASER_ETCH_QR_BACKSIDE');
       }
-      if (Math.min(p.placedW, p.placedH) <= 30) {
+
+      if (p.microTabPoints && p.microTabPoints.length > 0) {
+        for (const tab of p.microTabPoints) {
+          circle(ox + tab.x * MM, sh - tab.y * MM, 3.5, '06_MICRO_HOLDING_TABS');
+        }
+      } else if (Math.min(p.placedW, p.placedH) <= 30) {
         circle(px + pw / 2, py, 3.5, '06_MICRO_HOLDING_TABS');
         circle(px + pw / 2, py + ph, 3.5, '06_MICRO_HOLDING_TABS');
       }

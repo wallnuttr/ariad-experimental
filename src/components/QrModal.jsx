@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
-import { Printer, X } from 'lucide-react';
+import { Printer, X, Check, RotateCcw } from 'lucide-react';
 
 /**
  * Tek birleşik yazdırılabilir QR etiketi (hem raf artıkları hem kesilen parçalar için).
@@ -34,7 +34,7 @@ export default function QrModal({ item, onClose }) {
       aria-labelledby="qr-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overscroll-contain"
     >
-      <div className="w-full max-w-[360px] rounded-lg border border-[#E2E1DB] bg-white p-5">
+      <div className="w-full max-w-[390px] rounded-lg border border-[#E2E1DB] bg-white p-5">
         <div className="flex items-center justify-between">
           <h4 id="qr-modal-title" className="text-[14px] font-semibold text-[#141517]">
             {item.title}
@@ -55,14 +55,69 @@ export default function QrModal({ item, onClose }) {
           </div>
           <div className="mt-1 font-mono-num text-[17px] font-bold text-[#141517]">{item.code}</div>
           {qrDataUrl && (
-            <img src={qrDataUrl} alt={`${item.code} QR kodu`} width={160} height={160} className="my-3 h-40 w-40" />
+            <img src={qrDataUrl} alt={`${item.code} QR kodu`} width={156} height={156} className="my-2.5 h-39 w-39" />
           )}
           <div className="font-mono-num text-[15px] font-semibold text-[#141517]">{item.dimensions}</div>
           <div className="mt-0.5 text-[12px] text-[#4A4C52]">{item.subtitle}</div>
           {item.meta && <div className="mt-1 text-[11px] text-[#5E6066]">{item.meta}</div>}
+
+          {(item.storageLocation || item.scheduledUse || item.labelingMode) && (
+            <dl className="mt-3 w-full space-y-1 border-t border-[#E5E4DE] pt-2.5 text-left text-[11px]">
+              {item.storageLocation && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5E6066]">Depo / İstif</dt>
+                  <dd className="text-right font-medium text-[#141517]">{item.storageLocation}</dd>
+                </div>
+              )}
+              {item.scheduledUse && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5E6066]">Kullanım</dt>
+                  <dd className="text-right font-medium text-[#141517]">{item.scheduledUse}</dd>
+                </div>
+              )}
+              {item.labelingMode && (
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[#5E6066]">Etiketleme</dt>
+                  <dd className="text-right font-medium text-[#141517]">{item.labelingMode}</dd>
+                </div>
+              )}
+            </dl>
+          )}
         </div>
 
-        <div className="mt-4 flex justify-end gap-2">
+        {(item.onTogglePick || item.onEmergencyRecut) && (
+          <div className="no-print mt-3 flex flex-wrap gap-2">
+            {item.onTogglePick && (
+              <button
+                type="button"
+                onClick={item.onTogglePick}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                  item.isPicked
+                    ? 'border-[#1E6B4C] bg-[#ECF6F1] text-[#1E6B4C]'
+                    : 'border-[#D8D7D0] bg-[#FAF9F6] text-[#141517] hover:border-[#141517]'
+                }`}
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{item.isPicked ? 'Ayıklandı' : 'Ayıklandı İşaretle'}</span>
+              </button>
+            )}
+            {item.onEmergencyRecut && (
+              <button
+                type="button"
+                onClick={() => {
+                  item.onEmergencyRecut();
+                  onClose();
+                }}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[#E2C5B2] bg-[#FCF6F1] px-2.5 py-1.5 text-[12px] font-medium text-[#B8501A] transition-colors hover:bg-[#F7E8DC]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hasarlı · Yeniden Kes</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="no-print mt-4 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}

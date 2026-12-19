@@ -293,6 +293,78 @@ test('Lot color-tone safety, per-part QR IDs, and 6-layer CAM DXF export work en
 
   const dxf = generatePlanDxf(res.active, material.name);
   assert.ok(dxf.includes('01_SHEET_BOUNDARY'));
+  assert.ok(dxf.includes('02_INNER_FEATURES_FIRST'));
   assert.ok(dxf.includes('03_PART_CUTS'));
   assert.ok(dxf.includes('04_REMNANT_GUILLOTINE_CUT_LAST'));
+  assert.ok(dxf.includes('05_LASER_ETCH_QR_BACKSIDE'));
+});
+
+test('Shop-floor safeguards: clean-remnant mode, completion timeline, micro-tabs, QR metadata, and verified remnant commit', () => {
+  const sc = DEMO_SCENARIOS[0];
+  const material = getMaterialById(sc.materialId);
+  const plate = getPlateById(material, sc.plateId);
+
+  const res = runFullOptimization({
+    parts: [
+      ...sc.parts,
+      {
+        id: 'tiny-1',
+        customer: 'Yılmaz Mutfak',
+        name: 'Baza Köşe Desteği',
+        widthCm: 20,
+        heightCm: 24,
+        qty: 1,
+        grainLock: false,
+        priority: 1,
+        dueDate: 'Bugün 17:00',
+        stagingArea: 'Palet A-1 · Mutfak Montaj',
+        surfaceGrade: 'internal',
+        preferredLot: 'LOT-2026-A1',
+      },
+    ],
+    material,
+    plate,
+    remnants: INITIAL_REMNANTS,
+    enablePooling: true,
+    enableRemnants: true,
+    optimizationMode: 'clean-remnant',
+  });
+
+  assert.ok(res.comparisonPlans?.minPlates && res.comparisonPlans?.cleanRemnant);
+  assert.ok(res.active.projectCompletionTimeline.length >= 3);
+  assert.equal(res.active.projectCompletionTimeline[0].isUrgent, true);
+
+  const allPlaced = res.active.sheets.flatMap((s) => s.placed);
+  const tiny = allPlaced.find((p) => p.partId === 'tiny-1');
+  assert.ok(tiny, 'Small part should be placed');
+  assert.equal(tiny.needsMicroTab, true);
+  assert.equal(tiny.microTabPoints.length, 2);
+  assert.equal(tiny.labelingMode, 'Arka Köşe Lazer QR');
+  assert.ok(tiny.stagingArea.includes('Palet A-1'));
+
+  const dxf = generatePlanDxf(res.active, material.name);
+  assert.ok(dxf.includes('06_MICRO_HOLDING_TABS'));
+
+  // Verified remnant commit: 1 edited + 1 discarded as scrap
+  const sampleGen = [
+    { w: 62.5, h: 90.0, fromSheetLabel: 'Yeni Plaka #1', batchLot: 'LOT-2026-A1' },
+    { w: 45.0, h: 55.0, fromSheetLabel: 'Yeni Plaka #2', batchLot: 'LOT-2026-A1' },
+  ];
+  const committed = commitGeneratedRemnants({
+    existingRemnants: INITIAL_REMNANTS,
+    savedPlanSignatures: [],
+    planSignature: 'test-verified-sig',
+    orderSignature: 'test-order-sig',
+    material,
+    generatedRemnants: sampleGen,
+    verifiedOverrides: [
+      { widthCm: 61.5, heightCm: 89.0, rackSlot: 'Dikey Raf D-09', discardAsScrap: false },
+      { widthCm: 45.0, heightCm: 55.0, rackSlot: 'Dikey Raf D-10', discardAsScrap: true },
+    ],
+  });
+
+  assert.equal(committed.added.length, 1);
+  assert.equal(committed.added[0].widthCm, 61.5);
+  assert.equal(committed.added[0].rackSlot, 'Dikey Raf D-09');
+  assert.equal(committed.added[0].verifiedByOperator, true);
 });
