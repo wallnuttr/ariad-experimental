@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { LayoutGrid, Scissors, Scale, Archive, FileText } from 'lucide-react';
+import { LayoutGrid, Scissors, Archive, FileText } from 'lucide-react';
 import {
   DEMO_SCENARIOS,
   getMaterialById,
@@ -16,7 +16,6 @@ import {
   buildOrderSignature,
   commitGeneratedRemnants,
 } from './engine/remnants.js';
-import { loadWarehouseSettings, saveWarehouseSettings, DEFAULT_WAREHOUSE_SETTINGS } from './engine/warehousePolicy.js';
 import { fetchHealth } from './services/aiClient.js';
 
 import Header from './components/Header.jsx';
@@ -32,19 +31,20 @@ import ReportView from './components/ReportView.jsx';
 const TABS = [
   { id: 'cutting', label: 'Kesim Planı', icon: LayoutGrid },
   { id: 'operator', label: 'Usta Modu', icon: Scissors },
-  { id: 'purchasing', label: 'Satın Alma & Maliyet', icon: Scale },
-  { id: 'remnants', label: 'Artık Rafı & QR', icon: Archive },
-  { id: 'report', label: 'Teklif & Karbon', icon: FileText },
+  { id: 'remnants', label: 'Artık Rafı', icon: Archive },
+  { id: 'business', label: 'Maliyet & Teklif', icon: FileText },
 ];
 
 function getInitialRoute() {
   try {
     const params = new URLSearchParams(window.location.search);
     const view = params.get('view') === 'app' ? 'app' : 'home';
-    const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'cutting';
-    return { view, tab };
+    const rawTab = params.get('tab');
+    const tab = TABS.some((t) => t.id === rawTab) ? rawTab : 'cutting';
+    const sub = params.get('sub') === 'report' ? 'report' : 'purchasing';
+    return { view, tab, sub };
   } catch {
-    return { view: 'home', tab: 'cutting' };
+    return { view: 'home', tab: 'cutting', sub: 'purchasing' };
   }
 }
 
@@ -53,8 +53,9 @@ export default function App() {
   const defaultMat = getMaterialById(defaultScenario.materialId);
   const initialRoute = getInitialRoute();
 
-  const [view, setView] = useState(initialRoute.view); // 'home' | 'app'
+  const [view, setView] = useState(initialRoute.view);
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const [businessSubTab, setBusinessSubTab] = useState(initialRoute.sub); // 'purchasing' | 'report'
   const [activeScenarioId, setActiveScenarioId] = useState(defaultScenario.id);
   const [materialId, setMaterialId] = useState(defaultScenario.materialId);
   const [plateId, setPlateId] = useState(defaultScenario.plateId);
@@ -63,36 +64,37 @@ export default function App() {
   const [trimCm, setTrimCm] = useState(defaultMat.trimCm);
   const [enablePooling, setEnablePooling] = useState(true);
   const [enableRemnants, setEnableRemnants] = useState(true);
-  const [optimizationMode, setOptimizationMode] = useState('min-plates'); // 'min-plates' | 'clean-remnant'
   const [remnants, setRemnants] = useState(() => loadRemnants());
-  const [warehouseSettings, setWarehouseSettings] = useState(() => loadWarehouseSettings());
   const [savedPlanSignatures, setSavedPlanSignatures] = useState(() => loadSavedPlanSignatures());
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0);
-  const [pickedUids, setPickedUids] = useState(() => new Set());
   const [health, setHealth] = useState({ ok: false, eachlabsConfigured: false, geminiConfigured: false });
   const [remnantsSavedNotice, setRemnantsSavedNotice] = useState('');
-  const [emergencyNotice, setEmergencyNotice] = useState('');
 
   useEffect(() => {
     fetchHealth().then(setHealth);
   }, []);
 
-  // Sync URL query params cleanly (web-design-guidelines: URL reflects state)
   useEffect(() => {
     try {
       const url = new URL(window.location.href);
       if (view === 'home') {
         url.searchParams.delete('view');
         url.searchParams.delete('tab');
+        url.searchParams.delete('sub');
       } else {
         url.searchParams.set('view', 'app');
         url.searchParams.set('tab', activeTab);
+        if (activeTab === 'business') {
+          url.searchParams.set('sub', businessSubTab);
+        } else {
+          url.searchParams.delete('sub');
+        }
       }
       window.history.replaceState({}, '', url.toString());
     } catch {
-      // ignore history errors
+      // ignore
     }
-  }, [view, activeTab]);
+  }, [view, activeTab, businessSubTab]);
 
   const material = useMemo(() => getMaterialById(materialId), [materialId]);
   const plate = useMemo(() => getPlateById(material, plateId), [material, plateId]);
@@ -101,7 +103,6 @@ export default function App() {
     [activeScenarioId]
   );
 
-  // Stable order signature so a cut plan never burns its own freshly-saved remnants
   const orderSignature = useMemo(
     () =>
       buildOrderSignature({
@@ -121,7 +122,6 @@ export default function App() {
     [remnants, orderSignature]
   );
 
-  // Run 100% deterministic 2D Guillotine optimization
   const result = useMemo(
     () =>
       runFullOptimization({
@@ -131,15 +131,12 @@ export default function App() {
         remnants: eligibleRemnants,
         enablePooling,
         enableRemnants,
-        optimizationMode,
         kerfCmOverride: kerfCm,
         trimCmOverride: trimCm,
-        warehouseSettings,
       }),
-    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, optimizationMode, kerfCm, trimCm, warehouseSettings]
+    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]
   );
 
-  // Unique signature for the current plan's generated remnants (prevents infinite duplicate clicks!)
   const planRemnantSignature = useMemo(() => {
     const genSig = (result.active.generatedRemnants || []).map((r) => `${r.w}x${r.h}`).join(',');
     return `${orderSignature}::${genSig}`;
@@ -185,11 +182,8 @@ export default function App() {
     setParts(sc.parts.map((p) => ({ ...p })));
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
-    setOptimizationMode('min-plates');
-    setPickedUids(new Set());
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
-    setEmergencyNotice('');
   }
 
   function handleLaunchScenarioFromHome(scenarioId) {
@@ -231,72 +225,7 @@ export default function App() {
     }
   }
 
-  function handleTogglePick(uid) {
-    setPickedUids((prev) => {
-      const next = new Set(prev);
-      if (next.has(uid)) next.delete(uid);
-      else next.add(uid);
-      return next;
-    });
-  }
-
-  function handleEmergencyRecut(piece) {
-    const recutId = `recut-${Date.now()}`;
-    setParts((prev) => [
-      {
-        id: recutId,
-        customer: piece.customer,
-        name: `Yedek · ${piece.name}`,
-        widthCm: piece.widthCm,
-        heightCm: piece.heightCm,
-        qty: 1,
-        grainLock: piece.grainLock,
-        priority: 1,
-        dueDate: 'Acil Yedek · Hemen',
-        stagingArea: piece.stagingArea || `Palet · ${piece.customer}`,
-        surfaceGrade: piece.surfaceGrade || 'visible',
-        preferredLot: piece.preferredLot || material.defaultLot,
-        nextOperation: piece.nextOperation || 'Hızlı Telafi → Montaj',
-      },
-      ...prev,
-    ]);
-    setEnableRemnants(true);
-    setEmergencyNotice(
-      `Hasarlı parça (${piece.name} · ${piece.widthCm}×${piece.heightCm} cm) için acil yedek kesim eklendi — uyumlu raf artığı taranıyor.`
-    );
-    setTimeout(() => setEmergencyNotice(''), 6000);
-  }
-
-  function handleLiquidateAgedRemnant(remnant) {
-    const safeW = Math.max(18, +(remnant.widthCm - 2).toFixed(1));
-    const safeH = Math.max(18, +(remnant.heightCm - 2).toFixed(1));
-    setParts((prev) => [
-      ...prev,
-      {
-        id: `liq-${Date.now()}`,
-        customer: 'İç Stok Eritme',
-        name: `Standart İç Raf (${remnant.id})`,
-        widthCm: safeW,
-        heightCm: safeH,
-        qty: 1,
-        grainLock: false,
-        priority: 3,
-        dueDate: 'Stok Eritme · Bu Hafta',
-        stagingArea: 'Palet S-0 · İç Stok',
-        surfaceGrade: 'internal',
-        preferredLot: remnant.batchLot || material.defaultLot,
-        nextOperation: 'İç İskelet / Yedek Raf Deposu',
-      },
-    ]);
-    setEnableRemnants(true);
-    setActiveTab('cutting');
-    setEmergencyNotice(
-      `30+ günlük ${remnant.id} (${remnant.widthCm}×${remnant.heightCm} cm) artığını eritmek için iç stok kesimi plana eklendi.`
-    );
-    setTimeout(() => setEmergencyNotice(''), 6000);
-  }
-
-  function handleSaveGeneratedRemnants(verifiedOverrides = null) {
+  function handleSaveGeneratedRemnants() {
     const { added, nextRemnants, nextSignatures, alreadySaved } = commitGeneratedRemnants({
       existingRemnants: remnants,
       savedPlanSignatures,
@@ -304,25 +233,15 @@ export default function App() {
       orderSignature,
       material,
       generatedRemnants: result.active.generatedRemnants || [],
-      verifiedOverrides,
     });
 
-    if (alreadySaved) return;
-    if (added.length === 0) {
-      setSavedPlanSignatures(nextSignatures);
-      savePlanSignatures(nextSignatures);
-      setRemnantsSavedNotice('Seçili artıklar hurda olarak ayrıldı; rafa yeni kayıt yapılmadı.');
-      setTimeout(() => setRemnantsSavedNotice(''), 5000);
-      return;
-    }
+    if (alreadySaved || added.length === 0) return;
 
     setRemnants(nextRemnants);
     saveRemnants(nextRemnants);
     setSavedPlanSignatures(nextSignatures);
     savePlanSignatures(nextSignatures);
-    setRemnantsSavedNotice(
-      `${added.length} doğrulanmış artık (${added.map((a) => a.id).join(', ')}) rafa kaydedildi.`
-    );
+    setRemnantsSavedNotice(`${added.length} temiz artık (${added.map((a) => a.id).join(', ')}) rafa kaydedildi.`);
     setTimeout(() => setRemnantsSavedNotice(''), 5000);
   }
 
@@ -335,8 +254,6 @@ export default function App() {
   function handleResetAll() {
     const fresh = resetRemnants();
     setRemnants(fresh);
-    setWarehouseSettings({ ...DEFAULT_WAREHOUSE_SETTINGS });
-    saveWarehouseSettings(DEFAULT_WAREHOUSE_SETTINGS);
     setSavedPlanSignatures([]);
     handleSelectScenario(activeScenarioId);
   }
@@ -354,7 +271,8 @@ export default function App() {
         health={health}
         onOpenReport={() => {
           setView('app');
-          setActiveTab('report');
+          setActiveTab('business');
+          setBusinessSubTab('report');
         }}
         onResetAll={handleResetAll}
       />
@@ -375,10 +293,9 @@ export default function App() {
               result={result}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
-              onOpenRemnantsTab={() => setActiveTab('remnants')}
             />
 
-            <main className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row">
+            <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
               <OrderSidebar
                 parts={parts}
                 customerNames={result.customerNames}
@@ -397,10 +314,11 @@ export default function App() {
                 onDeletePart={handleDeletePart}
               />
 
-              <section className="min-w-0 flex-1 space-y-4">
+              <section className="min-w-0 flex-1 space-y-5">
+                {/* 4 calm top-level tabs */}
                 <nav
                   aria-label="Çalışma alanı sekmeleri"
-                  className="no-print flex flex-wrap items-center gap-1 border-b border-[#E2E1DB] pb-2"
+                  className="no-print flex flex-wrap items-center gap-1 border-b border-[#E2E1DB] pb-2.5"
                 >
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -410,7 +328,7 @@ export default function App() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
                           active
                             ? 'bg-[#141517] text-white'
                             : 'text-[#4A4C52] hover:bg-white hover:text-[#141517]'
@@ -440,12 +358,6 @@ export default function App() {
                       setActiveTab('operator');
                     }}
                     remnantsSavedNotice={remnantsSavedNotice}
-                    emergencyNotice={emergencyNotice}
-                    optimizationMode={optimizationMode}
-                    onChangeOptimizationMode={setOptimizationMode}
-                    pickedUids={pickedUids}
-                    onTogglePick={handleTogglePick}
-                    onEmergencyRecut={handleEmergencyRecut}
                   />
                 )}
 
@@ -454,18 +366,6 @@ export default function App() {
                     result={result}
                     selectedSheetIndex={selectedSheetIndex}
                     onSelectSheetIndex={setSelectedSheetIndex}
-                    pickedUids={pickedUids}
-                    onTogglePick={handleTogglePick}
-                    onEmergencyRecut={handleEmergencyRecut}
-                  />
-                )}
-
-                {activeTab === 'purchasing' && (
-                  <PurchasingView
-                    plateComparison={plateComparison}
-                    activePlateId={plate.id}
-                    onSelectPlate={(newPlateId) => setPlateId(newPlateId)}
-                    result={result}
                   />
                 )}
 
@@ -474,19 +374,46 @@ export default function App() {
                     remnants={remnants}
                     material={material}
                     result={result}
-                    warehouseSettings={warehouseSettings}
-                    onChangeWarehouseSettings={(next) => {
-                      setWarehouseSettings(next);
-                      saveWarehouseSettings(next);
-                    }}
                     onSaveGeneratedRemnants={handleSaveGeneratedRemnants}
                     remnantsAlreadySaved={remnantsAlreadySaved}
                     onDeleteRemnant={handleDeleteRemnant}
-                    onLiquidateAgedRemnant={handleLiquidateAgedRemnant}
                   />
                 )}
 
-                {activeTab === 'report' && <ReportView result={result} parts={parts} />}
+                {activeTab === 'business' && (
+                  <div className="space-y-4">
+                    <div className="no-print inline-flex rounded-md bg-white p-1 ring-1 ring-[#E2E1DB]">
+                      {[
+                        { id: 'purchasing', label: 'Satın Alma & Müşteri Payı' },
+                        { id: 'report', label: 'Teklif, Karbon & PDF' },
+                      ].map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setBusinessSubTab(sub.id)}
+                          className={`rounded px-3 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                            businessSubTab === sub.id
+                              ? 'bg-[#141517] text-white'
+                              : 'text-[#5E6066] hover:text-[#141517]'
+                          }`}
+                        >
+                          {sub.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {businessSubTab === 'purchasing' ? (
+                      <PurchasingView
+                        plateComparison={plateComparison}
+                        activePlateId={plate.id}
+                        onSelectPlate={(newPlateId) => setPlateId(newPlateId)}
+                        result={result}
+                      />
+                    ) : (
+                      <ReportView result={result} parts={parts} />
+                    )}
+                  </div>
+                )}
               </section>
             </main>
           </>

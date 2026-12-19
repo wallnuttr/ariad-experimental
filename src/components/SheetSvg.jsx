@@ -13,7 +13,6 @@ export default function SheetSvg({
   completedStepCount = 0,
   showAllSteps = false,
   highlightedCustomer = null,
-  pickedUids = null,
   onSelectPiece = null,
   maxHeightPx = 360,
 }) {
@@ -177,32 +176,6 @@ export default function SheetSvg({
                     fontWeight="500"
                   >
                     {dimText}
-                  </text>
-                )}
-                {/* Subtle micro-holding tabs on small parts to prevent CNC vacuum shift */}
-                {p.needsMicroTab &&
-                  (p.microTabPoints || []).map((tab, tIdx) => (
-                    <circle
-                      key={`tab-${p.uid}-${tIdx}`}
-                      cx={tab.x}
-                      cy={tab.y}
-                      r={1.6}
-                      fill="#B8501A"
-                      stroke="#FFFFFF"
-                      strokeWidth={0.5}
-                    />
-                  ))}
-                {/* Subtle picked checkmark badge */}
-                {pickedUids?.has(p.uid) && (
-                  <text
-                    x={p.x + p.placedW - 3.5}
-                    y={p.y + 6}
-                    textAnchor="end"
-                    fill="#1E6B4C"
-                    fontSize={6.5}
-                    fontWeight="700"
-                  >
-                    ✓
                   </text>
                 )}
               </g>

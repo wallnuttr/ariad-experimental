@@ -17,26 +17,19 @@ export function expandParts(parts, defaultLot = 'LOT-2026-A1') {
     const widthCm = Number(part.widthCm) || 0;
     const heightCm = Number(part.heightCm) || 0;
     if (qty <= 0 || widthCm <= 0 || heightCm <= 0) continue;
-    const surfaceGrade = part.surfaceGrade || 'visible';
-    const customer = (part.customer || 'Genel Sipariş').trim();
     for (let i = 0; i < qty; i += 1) {
       const uid = `${part.id}-${i + 1}`;
       expanded.push({
         uid,
         qrCodeId: `PRC-${String(uid).toUpperCase()}`,
         partId: part.id,
-        customer,
+        customer: (part.customer || 'Genel Sipariş').trim(),
         name: (part.name || 'Parça').trim(),
         widthCm,
         heightCm,
         grainLock: Boolean(part.grainLock),
-        surfaceGrade,
+        surfaceGrade: part.surfaceGrade || 'visible',
         preferredLot: part.preferredLot || defaultLot,
-        priority: Number(part.priority) || 2,
-        dueDate: part.dueDate || 'Planlı sevkiyat',
-        stagingArea: part.stagingArea || `Palet · ${customer}`,
-        nextOperation: part.nextOperation || 'Kenar Bantlama → Montaj',
-        labelingMode: surfaceGrade === 'internal' ? 'Arka Köşe Lazer QR' : 'Termal Yapışkanlı QR',
         instanceIndex: i + 1,
         totalQty: qty,
       });
@@ -211,11 +204,8 @@ function createSheetBin({
   priceTl,
   batchLot = 'LOT-2026-A1',
   daysInShelf = 0,
-  rackSlot = '',
-  stackDepth = 1,
 }) {
   const effectiveTrim = isRemnant ? remnantTrimBufferCm : trimCm;
-  const depth = Math.max(1, Number(stackDepth) || 1);
   return {
     index,
     widthCm,
@@ -226,9 +216,6 @@ function createSheetBin({
     label,
     batchLot,
     daysInShelf: Number(daysInShelf) || 0,
-    rackSlot: rackSlot || (isRemnant ? 'Dikey Raf' : 'Ana Plaka İstifi'),
-    stackDepth: depth,
-    handlingCostTl: isRemnant ? Math.max(0, depth - 1) * 18 : 0,
     priceTl: isRemnant ? 0 : priceTl,
     placed: [],
     cutSteps: [],
@@ -307,8 +294,6 @@ function runSingleStrategy({
             priceTl: 0,
             batchLot: r.batchLot || defaultLot,
             daysInShelf: r.daysInShelf || 0,
-            rackSlot: r.rackSlot || r.label || 'Dikey Raf',
-            stackDepth: r.stackDepth || 1,
           })
         )
     : [];
@@ -318,7 +303,7 @@ function runSingleStrategy({
   for (const piece of ordered) {
     let bestChoice = null;
 
-    // 1. Check compatible shelf remnants first (lot-safe + tightest Best-Fit + FIFO aging + stack depth cost)
+    // 1. Check compatible shelf remnants first (lot-safe + tightest fit + aged drain preference in DRAIN/CRITICAL)
     if (useRemnants) {
       for (const bin of candidateRemnants) {
         if (!isLotCompatible(piece, bin)) continue;
@@ -327,18 +312,10 @@ function runSingleStrategy({
           const orientations = getCandidateOrientations(piece, rect);
           for (const opt of orientations) {
             const usedBonus = bin.placed.length > 0 ? -500000 : 0;
-            const fifoAgingBonus = bin.daysInShelf >= 30 ? -65000 : -bin.daysInShelf * 1000;
-            const warehouseDrainBonus =
-              warehousePolicy?.regime !== 'NORMAL' && bin.daysInShelf >= 30 ? -85000 : 0;
-            const stackDepthPenalty = Math.max(0, bin.stackDepth - 1) * 18000;
+            const agedDrainBonus =
+              warehousePolicy?.regime !== 'NORMAL' && bin.daysInShelf >= 30 ? -150000 : 0;
             const leftoverAreaPenalty = (rect.w * rect.h - opt.w * opt.h) * 20;
-            const score =
-              usedBonus +
-              fifoAgingBonus +
-              warehouseDrainBonus +
-              stackDepthPenalty +
-              leftoverAreaPenalty +
-              scoreFit(rect, opt.w, opt.h);
+            const score = usedBonus + agedDrainBonus + leftoverAreaPenalty + scoreFit(rect, opt.w, opt.h);
             if (!bestChoice || score < bestChoice.score) {
               bestChoice = { bin, rIdx, opt, score };
             }
@@ -390,28 +367,14 @@ function runSingleStrategy({
 
     const { bin, rIdx, opt } = bestChoice;
     const rect = bin.freeRects[rIdx];
-    const partArea = opt.w * opt.h;
-    const needsMicroTab = partArea < 1600 || Math.min(opt.w, opt.h) < 28;
-    const px = +rect.x.toFixed(3);
-    const py = +rect.y.toFixed(3);
-    const pw = +opt.w.toFixed(3);
-    const ph = +opt.h.toFixed(3);
-    const microTabPoints = needsMicroTab
-      ? [
-          { x: +(px + pw / 2).toFixed(2), y: +py.toFixed(2) },
-          { x: +(px + pw / 2).toFixed(2), y: +(py + ph).toFixed(2) },
-        ]
-      : [];
     const placedItem = {
       ...piece,
-      x: px,
-      y: py,
-      placedW: pw,
-      placedH: ph,
+      x: +rect.x.toFixed(3),
+      y: +rect.y.toFixed(3),
+      placedW: +opt.w.toFixed(3),
+      placedH: +opt.h.toFixed(3),
       rotated: opt.rotated,
       sheetLot: bin.batchLot,
-      needsMicroTab,
-      microTabPoints,
     };
     bin.placed.push(placedItem);
 
@@ -451,13 +414,6 @@ function runSingleStrategy({
       step.localStepNo = sIdx + 1;
     });
 
-    // Safe inside-out cut order: smallest pieces first while vacuum holds sheet rigid
-    const byAreaAsc = [...sheet.placed].sort((a, b) => a.placedW * a.placedH - b.placedW * b.placedH);
-    byAreaAsc.forEach((p, cIdx) => {
-      p.cutOrder = cIdx + 1;
-      p.sheetLabel = sheet.label;
-    });
-
     const sheetArea = sheet.widthCm * sheet.heightCm;
     const usedArea = sheet.placed.reduce((acc, p) => acc + p.placedW * p.placedH, 0);
     const cleanRects = [];
@@ -491,8 +447,6 @@ function runSingleStrategy({
 
     sheet.cleanRemnants = cleanRects;
     sheet.scrapRects = scrapRects;
-    sheet.lastCutIsRemnantSeparator = cleanRects.length > 0;
-    sheet.microTabCount = sheet.placed.filter((p) => p.needsMicroTab).length;
     sheet.utilizationPct = sheetArea > 0 ? +((usedArea / sheetArea) * 100).toFixed(1) : 0;
     sheet.trueScrapPct = sheetArea > 0 ? +(((sheetArea - usedArea - cleanRects.reduce((s, c) => s + c.w * c.h, 0)) / sheetArea) * 100).toFixed(1) : 0;
 
@@ -500,37 +454,8 @@ function runSingleStrategy({
     totalUsedAreaCm2 += usedArea;
   });
 
-  // Urgent customer completion timeline (which sheet finishes each customer's order 100%)
-  const timelineMap = new Map();
-  allSheets.forEach((sheet, idx) => {
-    for (const p of sheet.placed) {
-      const prev = timelineMap.get(p.customer) || {
-        customer: p.customer,
-        priority: p.priority || 2,
-        dueDate: p.dueDate || 'Planlı sevkiyat',
-        stagingArea: p.stagingArea || `Palet · ${p.customer}`,
-        pieceCount: 0,
-        sheetNos: new Set(),
-        completedAtSheetNo: 0,
-      };
-      prev.pieceCount += 1;
-      prev.priority = Math.min(prev.priority, p.priority || 2);
-      prev.sheetNos.add(idx + 1);
-      prev.completedAtSheetNo = Math.max(prev.completedAtSheetNo, idx + 1);
-      timelineMap.set(p.customer, prev);
-    }
-  });
-  const projectCompletionTimeline = Array.from(timelineMap.values())
-    .map((item) => ({
-      ...item,
-      sheetNos: Array.from(item.sheetNos).sort((a, b) => a - b),
-      isUrgent: item.priority === 1,
-    }))
-    .sort((a, b) => a.priority - b.priority || a.completedAtSheetNo - b.completedAtSheetNo);
-
   const newPlatesCount = activeNewSheets.length;
   const remnantsUsedCount = usedRemnants.length;
-  const totalHandlingCostTl = usedRemnants.reduce((s, r) => s + (r.handlingCostTl || 0), 0);
   const newPlatesCostTl = newPlatesCount * plate.priceTl;
   const wasteAreaCm2 = Math.max(0, totalSheetAreaCm2 - totalUsedAreaCm2);
   const netScrapAreaCm2 = Math.max(0, wasteAreaCm2 - totalCleanRemnantAreaCm2);
@@ -545,7 +470,6 @@ function runSingleStrategy({
     remnantsUsedCount,
     usedRemnantIds: usedRemnants.map((r) => r.remnantId),
     newPlatesCostTl,
-    totalHandlingCostTl,
     totalSheetAreaCm2,
     totalUsedAreaCm2,
     totalCleanRemnantAreaCm2,
@@ -555,7 +479,6 @@ function runSingleStrategy({
     grossWastePct,
     trueScrapPct,
     generatedRemnants,
-    projectCompletionTimeline,
   };
 }
 
@@ -570,7 +493,6 @@ export function packGuillotine({
   useRemnants = false,
   defaultLot = 'LOT-2026-A1',
   warehousePolicy = null,
-  optimizationMode = 'min-plates', // 'min-plates' | 'clean-remnant'
 }) {
   const expandedPieces = expandParts(parts, defaultLot);
   const effectiveMinRemnant = warehousePolicy ? warehousePolicy.effectiveMinRemnantCm : minRemnantCm;
@@ -587,7 +509,6 @@ export function packGuillotine({
       remnantsUsedCount: 0,
       usedRemnantIds: [],
       newPlatesCostTl: 0,
-      totalHandlingCostTl: 0,
       totalSheetAreaCm2: 0,
       totalUsedAreaCm2: 0,
       totalCleanRemnantAreaCm2: 0,
@@ -597,7 +518,6 @@ export function packGuillotine({
       grossWastePct: 0,
       trueScrapPct: 0,
       generatedRemnants: [],
-      projectCompletionTimeline: [],
       theoreticalMinPlates: 0,
       matchesLowerBound: true,
       totalPiecesCount: 0,
@@ -607,82 +527,49 @@ export function packGuillotine({
   const sortRules = ['area-desc', 'max-side-desc', 'height-desc', 'perimeter-desc'];
   const splitRules = ['longer-leftover', 'shorter-leftover', 'shorter-axis'];
 
-  const candidates = [];
+  let best = null;
   for (const sortRule of sortRules) {
     for (const splitRule of splitRules) {
-      candidates.push(
-        runSingleStrategy({
-          expandedPieces,
-          plate,
-          kerfCm,
-          trimCm,
-          remnantTrimBufferCm,
-          minRemnantCm: effectiveMinRemnant,
-          remnants,
-          useRemnants,
-          defaultLot,
-          warehousePolicy,
-          sortRule,
-          splitRule,
-        })
-      );
-    }
-  }
+      const candidate = runSingleStrategy({
+        expandedPieces,
+        plate,
+        kerfCm,
+        trimCm,
+        remnantTrimBufferCm,
+        minRemnantCm: effectiveMinRemnant,
+        remnants,
+        useRemnants,
+        defaultLot,
+        warehousePolicy,
+        sortRule,
+        splitRule,
+      });
 
-  const pickBest = (mode) => {
-    let best = null;
-    for (const candidate of candidates) {
       if (!best) {
         best = candidate;
         continue;
       }
 
+      // Primary: fewest unplaced, fewest new plates paid for; secondary: lowest gross waste, largest single clean remnant
       const betterUnplaced = candidate.unplaced.length < best.unplaced.length;
       const sameUnplaced = candidate.unplaced.length === best.unplaced.length;
+      const betterPlates = sameUnplaced && candidate.newPlatesCount < best.newPlatesCount;
+      const samePlates = sameUnplaced && candidate.newPlatesCount === best.newPlatesCount;
+      const betterWaste = samePlates && candidate.grossWastePct < best.grossWastePct - 0.1;
+      const sameWaste = samePlates && Math.abs(candidate.grossWastePct - best.grossWastePct) <= 0.1;
+      const betterRemnant = sameWaste && candidate.largestRemnantAreaCm2 > best.largestRemnantAreaCm2;
 
-      if (mode === 'clean-remnant') {
-        // Clean-remnant trade-off: prioritize largest reusable rectangular remnant & lowest true scrap
-        // (allows at most +1 extra plate if it yields substantially cleaner remnant / lower true scrap)
-        const withinPlateCap = sameUnplaced && candidate.newPlatesCount <= best.newPlatesCount + 1;
-        const betterTrueScrap = withinPlateCap && candidate.trueScrapPct < best.trueScrapPct - 0.5;
-        const similarTrueScrap =
-          sameUnplaced && Math.abs(candidate.trueScrapPct - best.trueScrapPct) <= 0.5;
-        const muchLargerRemnant =
-          similarTrueScrap &&
-          candidate.newPlatesCount <= best.newPlatesCount + 1 &&
-          candidate.largestRemnantAreaCm2 > best.largestRemnantAreaCm2 + 500;
-        const tieBreakPlates =
-          similarTrueScrap &&
-          Math.abs(candidate.largestRemnantAreaCm2 - best.largestRemnantAreaCm2) <= 500 &&
-          candidate.newPlatesCount < best.newPlatesCount;
-
-        if (betterUnplaced || betterTrueScrap || muchLargerRemnant || tieBreakPlates) {
-          best = candidate;
-        }
-      } else {
-        // Default min-plates mode: fewest unplaced, fewest new plates paid for; secondary: lowest gross waste, largest single clean remnant
-        const betterPlates = sameUnplaced && candidate.newPlatesCount < best.newPlatesCount;
-        const samePlates = sameUnplaced && candidate.newPlatesCount === best.newPlatesCount;
-        const betterWaste = samePlates && candidate.grossWastePct < best.grossWastePct - 0.1;
-        const sameWaste = samePlates && Math.abs(candidate.grossWastePct - best.grossWastePct) <= 0.1;
-        const betterRemnant = sameWaste && candidate.largestRemnantAreaCm2 > best.largestRemnantAreaCm2;
-
-        if (betterUnplaced || betterPlates || betterWaste || betterRemnant) {
-          best = candidate;
-        }
+      if (betterUnplaced || betterPlates || betterWaste || betterRemnant) {
+        best = candidate;
       }
     }
-    return best;
-  };
-
-  const best = pickBest(optimizationMode);
+  }
 
   // Lower bound check (valid against new plates when no remnants used, or total equivalent plates)
   const matchesLowerBound = best.newPlatesCount <= theoreticalMinPlates && best.unplaced.length === 0;
 
   return {
     ...best,
-    optimizationMode,
     theoreticalMinPlates,
     matchesLowerBound,
     totalPiecesCount: expandedPieces.length,
@@ -702,7 +589,6 @@ export function runFullOptimization({
   remnants = [],
   enablePooling = true,
   enableRemnants = true,
-  optimizationMode = 'min-plates',
   kerfCmOverride = null,
   trimCmOverride = null,
   warehouseSettings = DEFAULT_WAREHOUSE_SETTINGS,
@@ -711,8 +597,7 @@ export function runFullOptimization({
   const trimCm = trimCmOverride ?? material.trimCm;
   const defaultLot = material.defaultLot || 'LOT-2026-A1';
   const matchingRemnants = remnants.filter((r) => r.materialId === material.id);
-  const warehousePolicy = evaluateWarehousePolicy(remnants, warehouseSettings, material.minRemnantCm);
-  const effectiveUseRemnants = enableRemnants || warehousePolicy.forceDrainRemnants;
+  const warehousePolicy = evaluateWarehousePolicy(matchingRemnants, warehouseSettings, material.minRemnantCm);
 
   // Group parts by customer
   const customerMap = new Map();
@@ -754,11 +639,10 @@ export function runFullOptimization({
   const baselineWastePct =
     baselineSheetArea > 0 ? +(((baselineSheetArea - baselineUsedArea) / baselineSheetArea) * 100).toFixed(1) : 0;
 
-  // 2. Active plan according to user toggles (pooling, remnants, optimizationMode)
+  // 2. Active plan according to user toggles (pooling & remnants)
   let activePlan;
-  let comparisonPlans = null;
   if (enablePooling) {
-    const minPlatesPlan = packGuillotine({
+    activePlan = packGuillotine({
       parts,
       plate,
       kerfCm,
@@ -766,26 +650,10 @@ export function runFullOptimization({
       remnantTrimBufferCm: warehousePolicy.remnantTrimBufferCm,
       minRemnantCm: material.minRemnantCm,
       remnants: matchingRemnants,
-      useRemnants: effectiveUseRemnants,
+      useRemnants: enableRemnants,
       defaultLot,
       warehousePolicy,
-      optimizationMode: 'min-plates',
     });
-    const cleanRemnantPlan = packGuillotine({
-      parts,
-      plate,
-      kerfCm,
-      trimCm,
-      remnantTrimBufferCm: warehousePolicy.remnantTrimBufferCm,
-      minRemnantCm: material.minRemnantCm,
-      remnants: matchingRemnants,
-      useRemnants: effectiveUseRemnants,
-      defaultLot,
-      warehousePolicy,
-      optimizationMode: 'clean-remnant',
-    });
-    comparisonPlans = { minPlates: minPlatesPlan, cleanRemnant: cleanRemnantPlan };
-    activePlan = optimizationMode === 'clean-remnant' ? cleanRemnantPlan : minPlatesPlan;
   } else {
     // Cut each customer separately, optionally using remnants sequentially
     let remainingRemnants = [...matchingRemnants];
@@ -794,7 +662,6 @@ export function runFullOptimization({
     const combinedGeneratedRemnants = [];
     const usedRemnantIds = [];
     let newPlatesCount = 0;
-    let totalHandlingCostTl = 0;
     let totalSheetAreaCm2 = 0;
     let totalUsedAreaCm2 = 0;
     let totalCleanRemnantAreaCm2 = 0;
@@ -806,13 +673,9 @@ export function runFullOptimization({
         plate,
         kerfCm,
         trimCm,
-        remnantTrimBufferCm: warehousePolicy.remnantTrimBufferCm,
         minRemnantCm: material.minRemnantCm,
         remnants: remainingRemnants,
-        useRemnants: effectiveUseRemnants,
-        defaultLot,
-        warehousePolicy,
-        optimizationMode,
+        useRemnants: enableRemnants,
       });
       for (const s of res.sheets) {
         s.index = combinedSheets.length;
@@ -824,7 +687,6 @@ export function runFullOptimization({
       usedRemnantIds.push(...res.usedRemnantIds);
       remainingRemnants = remainingRemnants.filter((r) => !res.usedRemnantIds.includes(r.id));
       newPlatesCount += res.newPlatesCount;
-      totalHandlingCostTl += res.totalHandlingCostTl || 0;
       totalSheetAreaCm2 += res.totalSheetAreaCm2;
       totalUsedAreaCm2 += res.totalUsedAreaCm2;
       totalCleanRemnantAreaCm2 += res.totalCleanRemnantAreaCm2;
@@ -838,14 +700,12 @@ export function runFullOptimization({
 
     activePlan = {
       strategy: 'separate-per-customer',
-      optimizationMode,
       sheets: combinedSheets,
       unplaced: combinedUnplaced,
       newPlatesCount,
       remnantsUsedCount: usedRemnantIds.length,
       usedRemnantIds,
       newPlatesCostTl: newPlatesCount * plate.priceTl,
-      totalHandlingCostTl,
       totalSheetAreaCm2,
       totalUsedAreaCm2,
       totalCleanRemnantAreaCm2,
@@ -855,7 +715,6 @@ export function runFullOptimization({
       grossWastePct: totalSheetAreaCm2 > 0 ? +((wasteAreaCm2 / totalSheetAreaCm2) * 100).toFixed(1) : 0,
       trueScrapPct: totalSheetAreaCm2 > 0 ? +((netScrapAreaCm2 / totalSheetAreaCm2) * 100).toFixed(1) : 0,
       generatedRemnants: combinedGeneratedRemnants,
-      projectCompletionTimeline: [],
       theoreticalMinPlates,
       matchesLowerBound: newPlatesCount <= theoreticalMinPlates && combinedUnplaced.length === 0,
       totalPiecesCount,
@@ -897,8 +756,6 @@ export function runFullOptimization({
     trimCm,
     customerNames,
     warehousePolicy,
-    optimizationMode,
-    comparisonPlans,
     baseline: {
       plates: baselinePlates,
       costTl: baselineCostTl,

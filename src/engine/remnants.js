@@ -1,7 +1,7 @@
 import { INITIAL_REMNANTS } from '../data/presets.js';
 
-const STORAGE_KEY = 'ariad_experimental_remnants_v2';
-const SAVED_PLANS_KEY = 'ariad_experimental_saved_plans_v2';
+const STORAGE_KEY = 'ariad_experimental_remnants_v4';
+const SAVED_PLANS_KEY = 'ariad_experimental_saved_plans_v4';
 
 export function loadRemnants() {
   try {
@@ -10,7 +10,7 @@ export function loadRemnants() {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed;
   } catch {
-    // ignore storage errors
+    // ignore
   }
   return [...INITIAL_REMNANTS];
 }
@@ -19,7 +19,7 @@ export function saveRemnants(list) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   } catch {
-    // ignore storage errors
+    // ignore
   }
 }
 
@@ -30,7 +30,7 @@ export function loadSavedPlanSignatures() {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed;
   } catch {
-    // ignore storage errors
+    // ignore
   }
   return [];
 }
@@ -39,7 +39,7 @@ export function savePlanSignatures(list) {
   try {
     window.localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(list));
   } catch {
-    // ignore storage errors
+    // ignore
   }
 }
 
@@ -75,7 +75,6 @@ export function commitGeneratedRemnants({
   orderSignature,
   material,
   generatedRemnants,
-  verifiedOverrides = null,
 }) {
   if (!generatedRemnants || generatedRemnants.length === 0) {
     return { added: [], nextRemnants: existingRemnants, nextSignatures: savedPlanSignatures, alreadySaved: false };
@@ -86,32 +85,22 @@ export function commitGeneratedRemnants({
 
   const nextRemnants = [...existingRemnants];
   const added = [];
-  generatedRemnants.forEach((rem, idx) => {
-    const ov = verifiedOverrides?.[idx] || null;
-    if (ov?.discardAsScrap) return;
-
-    const finalW = Math.max(10, Number(ov?.widthCm ?? rem.w) || rem.w);
-    const finalH = Math.max(10, Number(ov?.heightCm ?? rem.h) || rem.h);
-    const rackSlot = (ov?.rackSlot || `Dikey Raf D-0${idx + 1}`).trim();
+  for (const rem of generatedRemnants) {
     const code = nextRemnantCode(nextRemnants);
     const entry = {
       id: code,
       materialId: material.id,
-      label: `${rackSlot} · ${material.name}`,
-      rackSlot,
-      stackDepth: 1,
+      label: `Kesimden kayıt · ${material.name}`,
       batchLot: rem.batchLot || material.defaultLot || 'LOT-2026-A1',
-      widthCm: +finalW.toFixed(1),
-      heightCm: +finalH.toFixed(1),
+      widthCm: rem.w,
+      heightCm: rem.h,
       daysInShelf: 0,
       sourceJob: rem.fromSheetLabel,
-      plannedUseNote: (ov?.plannedUseNote || 'Sonraki uyumlu siparişte Best-Fit öncelikli').trim(),
-      verifiedByOperator: Boolean(ov),
       createdFromOrderSignature: orderSignature,
     };
     nextRemnants.unshift(entry);
     added.push(entry);
-  });
+  }
 
   return {
     added,

@@ -218,7 +218,6 @@ export default function OrderSidebar({
         heightCm: h,
         qty,
         grainLock: newPart.grainLock,
-        surfaceGrade: 'visible',
       },
     ]);
     setNewPart((prev) => ({ ...prev, name: '' }));
@@ -279,26 +278,6 @@ export default function OrderSidebar({
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-0.5">
-                          <button
-                            type="button"
-                            title={
-                              part.surfaceGrade === 'internal'
-                                ? 'İç İskelet · Farklı lot ve arka lazer QR uygun'
-                                : 'Görünür Dış Yüzey · Aynı lot + termal QR korumalı'
-                            }
-                            onClick={() =>
-                              onUpdatePart(part.id, {
-                                surfaceGrade: part.surfaceGrade === 'internal' ? 'visible' : 'internal',
-                              })
-                            }
-                            className={`rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
-                              part.surfaceGrade === 'internal'
-                                ? 'border-[#D5E6DD] bg-[#ECF6F1] text-[#1E6B4C]'
-                                : 'border-[#E2E1DB] bg-white text-[#5E6066] hover:text-[#141517]'
-                            }`}
-                          >
-                            {part.surfaceGrade === 'internal' ? 'İç' : 'Dış'}
-                          </button>
                           <button
                             type="button"
                             aria-label={
