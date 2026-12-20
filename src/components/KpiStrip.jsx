@@ -3,7 +3,7 @@ import { DEMO_SCENARIOS } from '../data/presets.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
 
-export default function KpiStrip({ result, activeScenarioId, onSelectScenario }) {
+export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSelectScenario }) {
   const { baseline, active, savings } = result;
 
   return (
@@ -13,29 +13,45 @@ export default function KpiStrip({ result, activeScenarioId, onSelectScenario })
         <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
           <div>
             <span className="text-[12px] text-[#5E6066]">Net tasarruf </span>
-            <span className="font-mono-num text-[18px] font-semibold text-[#1E6B4C]">
-              {TL_FMT.format(Math.round(savings.netSavedTl))}&nbsp;TL
-            </span>
-            <span className="ml-1.5 font-mono-num text-[12px] text-[#5E6066]">
-              {baseline.plates} → {active.newPlatesCount} plaka
-            </span>
+            {hasCalculated ? (
+              <>
+                <span className="font-mono-num text-[18px] font-semibold text-[#1E6B4C]">
+                  {TL_FMT.format(Math.round(savings.netSavedTl))}&nbsp;TL
+                </span>
+                <span className="ml-1.5 font-mono-num text-[12px] text-[#5E6066]">
+                  {baseline.plates} → {active.newPlatesCount} plaka
+                </span>
+              </>
+            ) : (
+              <span className="font-mono-num text-[18px] font-semibold text-[#9A9CA3]">—</span>
+            )}
           </div>
 
           <div>
             <span className="text-[12px] text-[#5E6066]">Net hurda </span>
-            <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
-              %{active.trueScrapPct.toFixed(1)}
-            </span>
-            <span className="ml-1.5 text-[12px] text-[#5E6066]">
-              klasik %{baseline.wastePct.toFixed(1)}
-            </span>
+            {hasCalculated ? (
+              <>
+                <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
+                  %{active.trueScrapPct.toFixed(1)}
+                </span>
+                <span className="ml-1.5 text-[12px] text-[#5E6066]">
+                  klasik %{baseline.wastePct.toFixed(1)}
+                </span>
+              </>
+            ) : (
+              <span className="font-mono-num text-[18px] font-semibold text-[#9A9CA3]">—</span>
+            )}
           </div>
 
           <div>
             <span className="text-[12px] text-[#5E6066]">Önlenen karbon </span>
-            <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
-              {savings.savedCo2Kg}&nbsp;kg CO₂
-            </span>
+            {hasCalculated ? (
+              <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
+                {savings.savedCo2Kg}&nbsp;kg CO₂
+              </span>
+            ) : (
+              <span className="font-mono-num text-[18px] font-semibold text-[#9A9CA3]">—</span>
+            )}
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { LayoutGrid, Scissors, Archive, FileText } from 'lucide-react';
 import {
   DEMO_SCENARIOS,
+  INITIAL_REMNANTS,
   getMaterialById,
   getPlateById,
 } from './data/presets.js';
@@ -48,6 +49,18 @@ function getInitialRoute() {
   }
 }
 
+function runWithViewTransition(updateFn) {
+  if (
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    document.startViewTransition(() => updateFn());
+  } else {
+    updateFn();
+  }
+}
+
 export default function App() {
   const defaultScenario = DEMO_SCENARIOS[0];
   const defaultMat = getMaterialById(defaultScenario.materialId);
@@ -55,11 +68,16 @@ export default function App() {
 
   const [view, setView] = useState(initialRoute.view);
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
-  const [businessSubTab, setBusinessSubTab] = useState(initialRoute.sub); // 'purchasing' | 'report'
+  const [businessSubTab, setBusinessSubTab] = useState(initialRoute.sub);
   const [activeScenarioId, setActiveScenarioId] = useState(defaultScenario.id);
   const [materialId, setMaterialId] = useState(defaultScenario.materialId);
   const [plateId, setPlateId] = useState(defaultScenario.plateId);
-  const [parts, setParts] = useState(defaultScenario.parts);
+
+  // Start with ZERO parts & uncalculated stage; user adds parts (manually, via AI, or Demo button) then calculates
+  const [parts, setParts] = useState([]);
+  const [committedParts, setCommittedParts] = useState(null);
+  const [calculationVersion, setCalculationVersion] = useState(0);
+
   const [kerfCm, setKerfCm] = useState(defaultMat.kerfCm);
   const [trimCm, setTrimCm] = useState(defaultMat.trimCm);
   const [enablePooling, setEnablePooling] = useState(true);
@@ -103,7 +121,26 @@ export default function App() {
     [activeScenarioId]
   );
 
-  const orderSignature = useMemo(
+  // Static live preview for Homepage so opening always demonstrates a real deterministic layout
+  const homePreviewResult = useMemo(() => {
+    const sc = DEMO_SCENARIOS[0];
+    const mat = getMaterialById(sc.materialId);
+    const pl = getPlateById(mat, sc.plateId);
+    return runFullOptimization({
+      parts: sc.parts,
+      material: mat,
+      plate: pl,
+      remnants: INITIAL_REMNANTS,
+      enablePooling: true,
+      enableRemnants: true,
+    });
+  }, []);
+
+  const activePartsForCalc = useMemo(() => committedParts || [], [committedParts]);
+  const hasCalculated = Boolean(committedParts && committedParts.length > 0);
+  const pendingPartCount = useMemo(() => parts.reduce((s, p) => s + (Number(p.qty) || 0), 0), [parts]);
+
+  const draftSignature = useMemo(
     () =>
       buildOrderSignature({
         materialId,
@@ -117,6 +154,22 @@ export default function App() {
     [materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, parts]
   );
 
+  const orderSignature = useMemo(
+    () =>
+      buildOrderSignature({
+        materialId,
+        plateId,
+        kerfCm,
+        trimCm,
+        enablePooling,
+        enableRemnants,
+        parts: activePartsForCalc,
+      }),
+    [materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, activePartsForCalc]
+  );
+
+  const hasPendingChanges = hasCalculated && draftSignature !== orderSignature;
+
   const eligibleRemnants = useMemo(
     () => remnants.filter((r) => r.createdFromOrderSignature !== orderSignature),
     [remnants, orderSignature]
@@ -125,7 +178,7 @@ export default function App() {
   const result = useMemo(
     () =>
       runFullOptimization({
-        parts,
+        parts: activePartsForCalc,
         material,
         plate,
         remnants: eligibleRemnants,
@@ -134,43 +187,81 @@ export default function App() {
         kerfCmOverride: kerfCm,
         trimCmOverride: trimCm,
       }),
-    [parts, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]
+    [activePartsForCalc, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]
   );
+
+  // Customer names for sidebar color dots even before calculation
+  const sidebarCustomerNames = useMemo(() => {
+    const set = new Set();
+    for (const p of parts) set.add((p.customer || 'Genel Sipariş').trim());
+    return Array.from(set);
+  }, [parts]);
 
   const planRemnantSignature = useMemo(() => {
     const genSig = (result.active.generatedRemnants || []).map((r) => `${r.w}x${r.h}`).join(',');
     return `${orderSignature}::${genSig}`;
   }, [orderSignature, result.active.generatedRemnants]);
 
-  const remnantsAlreadySaved = savedPlanSignatures.includes(planRemnantSignature);
+  const remnantsAlreadySaved = hasCalculated && savedPlanSignatures.includes(planRemnantSignature);
 
   const plateComparison = useMemo(
     () =>
       runPlateSizeComparison({
-        parts,
+        parts: activePartsForCalc,
         material,
         remnants: eligibleRemnants,
         enableRemnants,
         kerfCm,
         trimCm,
       }),
-    [parts, material, eligibleRemnants, enableRemnants, kerfCm, trimCm]
+    [activePartsForCalc, material, eligibleRemnants, enableRemnants, kerfCm, trimCm]
   );
 
   const designOpportunity = useMemo(
     () =>
-      findDesignFlexibilityOpportunity({
-        parts,
-        material,
-        plate,
-        remnants: eligibleRemnants,
-        enableRemnants,
-        currentResult: result.active,
-        kerfCm,
-        trimCm,
-      }),
-    [parts, material, plate, eligibleRemnants, enableRemnants, result.active, kerfCm, trimCm]
+      hasCalculated
+        ? findDesignFlexibilityOpportunity({
+            parts: activePartsForCalc,
+            material,
+            plate,
+            remnants: eligibleRemnants,
+            enableRemnants,
+            currentResult: result.active,
+            kerfCm,
+            trimCm,
+          })
+        : null,
+    [hasCalculated, activePartsForCalc, material, plate, eligibleRemnants, enableRemnants, result.active, kerfCm, trimCm]
   );
+
+  function handleCalculate(overrideParts = null) {
+    const target = overrideParts ?? parts;
+    if (!target || target.length === 0) return;
+    const snapshot = target.map((p) => ({ ...p }));
+    runWithViewTransition(() => {
+      setCommittedParts(snapshot);
+      setCalculationVersion((v) => v + 1);
+      setSelectedSheetIndex(0);
+    });
+  }
+
+  function handleLoadDemoParts() {
+    const sc = activeScenario;
+    const mat = getMaterialById(sc.materialId);
+    setMaterialId(sc.materialId);
+    setPlateId(sc.plateId);
+    setKerfCm(mat.kerfCm);
+    setTrimCm(mat.trimCm);
+    setParts(sc.parts.map((p) => ({ ...p })));
+    setRemnantsSavedNotice('');
+  }
+
+  function handleClearParts() {
+    setParts([]);
+    setCommittedParts(null);
+    setSelectedSheetIndex(0);
+    setRemnantsSavedNotice('');
+  }
 
   function handleSelectScenario(scenarioId) {
     const sc = DEMO_SCENARIOS.find((s) => s.id === scenarioId);
@@ -179,9 +270,10 @@ export default function App() {
     setActiveScenarioId(sc.id);
     setMaterialId(sc.materialId);
     setPlateId(sc.plateId);
-    setParts(sc.parts.map((p) => ({ ...p })));
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
+    setParts([]);
+    setCommittedParts(null);
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
   }
@@ -195,11 +287,14 @@ export default function App() {
 
   function handleSelectMaterial(newMatId) {
     const mat = getMaterialById(newMatId);
+    const matchingScenario = DEMO_SCENARIOS.find((s) => s.materialId === mat.id);
+    if (matchingScenario) setActiveScenarioId(matchingScenario.id);
     setMaterialId(mat.id);
     setPlateId(mat.defaultPlateId);
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
     setParts((prev) => prev.map((p) => ({ ...p, grainLock: mat.grainLockDefault })));
+    setCommittedParts(null);
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
   }
@@ -213,19 +308,26 @@ export default function App() {
   }
 
   function handleDeletePart(partId) {
-    setParts((prev) => prev.filter((p) => p.id !== partId));
+    setParts((prev) => {
+      const next = prev.filter((p) => p.id !== partId);
+      if (next.length === 0) setCommittedParts(null);
+      return next;
+    });
   }
 
   function handleApplyOpportunity(opp) {
     if (!opp) return;
-    if (opp.type === 'dimension') {
-      handleUpdatePart(opp.partId, { [opp.axis]: opp.newValueCm });
-    } else if (opp.type === 'grain-unlock') {
-      handleUpdatePart(opp.partId, { grainLock: false });
-    }
+    const nextParts = parts.map((p) => {
+      if (p.id !== opp.partId) return p;
+      if (opp.type === 'dimension') return { ...p, [opp.axis]: opp.newValueCm };
+      return { ...p, grainLock: false };
+    });
+    setParts(nextParts);
+    handleCalculate(nextParts);
   }
 
   function handleSaveGeneratedRemnants() {
+    if (!hasCalculated) return;
     const { added, nextRemnants, nextSignatures, alreadySaved } = commitGeneratedRemnants({
       existingRemnants: remnants,
       savedPlanSignatures,
@@ -255,7 +357,7 @@ export default function App() {
     const fresh = resetRemnants();
     setRemnants(fresh);
     setSavedPlanSignatures([]);
-    handleSelectScenario(activeScenarioId);
+    handleClearParts();
   }
 
   return (
@@ -280,7 +382,7 @@ export default function App() {
       <div id="main-content">
         {view === 'home' ? (
           <HomeView
-            previewResult={result}
+            previewResult={homePreviewResult}
             onEnterWorkspace={() => {
               setView('app');
               window.scrollTo({ top: 0, behavior: 'auto' });
@@ -291,6 +393,7 @@ export default function App() {
           <>
             <KpiStrip
               result={result}
+              hasCalculated={hasCalculated}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
             />
@@ -298,7 +401,7 @@ export default function App() {
             <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
               <OrderSidebar
                 parts={parts}
-                customerNames={result.customerNames}
+                customerNames={sidebarCustomerNames}
                 material={material}
                 sampleWhatsapp={activeScenario.sampleWhatsapp}
                 enablePooling={enablePooling}
@@ -312,10 +415,14 @@ export default function App() {
                 onAddParts={handleAddParts}
                 onUpdatePart={handleUpdatePart}
                 onDeletePart={handleDeletePart}
+                onLoadDemoParts={handleLoadDemoParts}
+                onClearParts={handleClearParts}
+                onCalculate={() => handleCalculate()}
+                hasCalculated={hasCalculated}
+                hasPendingChanges={hasPendingChanges}
               />
 
               <section className="min-w-0 flex-1 space-y-5">
-                {/* 4 calm top-level tabs */}
                 <nav
                   aria-label="Çalışma alanı sekmeleri"
                   className="no-print flex flex-wrap items-center gap-1 border-b border-[#E2E1DB] pb-2.5"
@@ -349,6 +456,9 @@ export default function App() {
                 {activeTab === 'cutting' && (
                   <CuttingView
                     result={result}
+                    hasCalculated={hasCalculated}
+                    pendingPartCount={pendingPartCount}
+                    calculationVersion={calculationVersion}
                     designOpportunity={designOpportunity}
                     onApplyOpportunity={handleApplyOpportunity}
                     onSaveGeneratedRemnants={handleSaveGeneratedRemnants}
@@ -358,6 +468,8 @@ export default function App() {
                       setActiveTab('operator');
                     }}
                     remnantsSavedNotice={remnantsSavedNotice}
+                    onLoadDemoParts={handleLoadDemoParts}
+                    onCalculate={() => handleCalculate()}
                   />
                 )}
 
@@ -402,7 +514,11 @@ export default function App() {
                       ))}
                     </div>
 
-                    {businessSubTab === 'purchasing' ? (
+                    {!hasCalculated ? (
+                      <div className="rounded-lg border border-dashed border-[#D8D7D0] bg-white p-10 text-center text-[13px] text-[#5E6066]">
+                        Maliyet, plaka yarışı ve PDF teklif raporu kesim hesabı yapıldıktan sonra burada oluşur.
+                      </div>
+                    ) : businessSubTab === 'purchasing' ? (
                       <PurchasingView
                         plateComparison={plateComparison}
                         activePlateId={plate.id}
@@ -410,7 +526,7 @@ export default function App() {
                         result={result}
                       />
                     ) : (
-                      <ReportView result={result} parts={parts} />
+                      <ReportView result={result} parts={activePartsForCalc} />
                     )}
                   </div>
                 )}

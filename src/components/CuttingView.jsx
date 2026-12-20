@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookmarkPlus, Check, AlertTriangle, Download } from 'lucide-react';
+import { BookmarkPlus, Check, AlertTriangle, Download, Play, ListPlus } from 'lucide-react';
 import SheetSvg, { getCustomerColor } from './SheetSvg.jsx';
 import QrModal from './QrModal.jsx';
 import { generatePlanDxf, downloadDxf } from '../engine/dxfExport.js';
@@ -8,17 +8,67 @@ const TL_FMT = new Intl.NumberFormat('tr-TR');
 
 export default function CuttingView({
   result,
+  hasCalculated,
+  pendingPartCount,
+  calculationVersion,
   designOpportunity,
   onApplyOpportunity,
   onSaveGeneratedRemnants,
   remnantsAlreadySaved,
   onOpenOperatorForSheet,
   remnantsSavedNotice,
+  onLoadDemoParts,
+  onCalculate,
 }) {
   const { active, customerNames, plate, material } = result;
   const [sheetFilter, setSheetFilter] = useState('all'); // 'all' | 'new' | 'remnant'
   const [highlightedCustomer, setHighlightedCustomer] = useState(null);
   const [qrPiece, setQrPiece] = useState(null);
+
+  // Calm empty stage until user adds parts and clicks "Kesim Hesabını Yap"
+  if (!hasCalculated) {
+    return (
+      <div
+        style={{ viewTransitionName: 'cutting-stage' }}
+        className="cad-grid flex min-h-[440px] flex-col items-center justify-center rounded-lg border border-dashed border-[#D8D7D0] px-6 py-16 text-center"
+      >
+        <div className="max-w-[44ch]">
+          <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-[#141517]">
+            {pendingPartCount === 0
+              ? 'Kesim planı için parça bekleniyor'
+              : `${pendingPartCount} parça hesaplamaya hazır`}
+          </h2>
+          <p className="mt-2 text-[14px] leading-[1.6] text-[#5E6066]">
+            {pendingPartCount === 0
+              ? 'Sol panelden parça ölçülerini elle girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla ekleyin.'
+              : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm fırsatlarını görmek için kesim hesabını başlatın.'}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            {pendingPartCount === 0 ? (
+              <button
+                type="button"
+                onClick={onLoadDemoParts}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#D8D7D0] bg-white px-4 py-2.5 text-[13px] font-medium text-[#141517] transition-colors hover:border-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+              >
+                <ListPlus className="h-4 w-4" aria-hidden="true" />
+                <span>Demo Listesi Ekle</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onCalculate}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#B8501A] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#9C4214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8501A] focus-visible:ring-offset-2"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                <span>Kesim Hesabını Yap</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const visibleSheets = active.sheets.filter((s) => {
     if (sheetFilter === 'new') return !s.isRemnant;
@@ -27,10 +77,10 @@ export default function CuttingView({
   });
 
   return (
-    <div className="space-y-5">
-      {/* Layer 1: Proactive 2 cm opportunity strip (only shown when actionable) */}
+    <div key={calculationVersion} style={{ viewTransitionName: 'cutting-stage' }} className="space-y-5">
+      {/* Layer 1: Proactive 2 cm opportunity strip */}
       {designOpportunity && (
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2C5B2] bg-[#FCF6F1] px-4 py-3.5 sm:flex-row sm:items-center">
+        <div className="glide-in flex flex-col justify-between gap-3 rounded-lg border border-[#E2C5B2] bg-[#FCF6F1] px-4 py-3.5 sm:flex-row sm:items-center">
           <p className="text-[14px] leading-snug text-[#141517]">
             <strong className="font-semibold text-[#B8501A]">Tasarım fırsatı: </strong>
             {designOpportunity.type === 'dimension' ? (
@@ -71,7 +121,7 @@ export default function CuttingView({
       {active.unplaced.length > 0 && (
         <div
           role="alert"
-          className="flex items-center gap-2.5 rounded-lg border border-[#E5B8B2] bg-[#FCF2F0] px-4 py-3 text-[13px] text-[#7F2319]"
+          className="glide-in flex items-center gap-2.5 rounded-lg border border-[#E5B8B2] bg-[#FCF2F0] px-4 py-3 text-[13px] text-[#7F2319]"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -82,7 +132,7 @@ export default function CuttingView({
       )}
 
       {/* Layer 2: Single slim toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E1DB] bg-white px-4 py-2.5">
+      <div className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E1DB] bg-white px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#4A4C52]">
           {customerNames.map((cust) => {
             const c = getCustomerColor(cust, customerNames);
@@ -172,10 +222,14 @@ export default function CuttingView({
         </div>
       )}
 
-      {/* Layer 3: Spacious SVG cutting grid */}
+      {/* Layer 3: Spacious SVG cutting grid with staggered glide-in */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        {visibleSheets.map((sheet) => (
-          <article key={`${sheet.index}-${sheet.label}`} className="rounded-lg border border-[#E2E1DB] bg-white p-5">
+        {visibleSheets.map((sheet, idx) => (
+          <article
+            key={`${sheet.index}-${sheet.label}`}
+            style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
+            className="glide-in rounded-lg border border-[#E2E1DB] bg-white p-5"
+          >
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-[14px] font-semibold text-[#141517]">
                 {sheet.label}

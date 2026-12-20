@@ -11,6 +11,8 @@ import {
   Loader2,
   SlidersHorizontal,
   ChevronDown,
+  Play,
+  ListPlus,
 } from 'lucide-react';
 import { getCustomerColor } from './SheetSvg.jsx';
 import { parseOrderViaAi, transcribeAudioViaAi } from '../services/aiClient.js';
@@ -31,6 +33,11 @@ export default function OrderSidebar({
   onAddParts,
   onUpdatePart,
   onDeletePart,
+  onLoadDemoParts,
+  onClearParts,
+  onCalculate,
+  hasCalculated,
+  hasPendingChanges,
 }) {
   // Progressive disclosure: 2 calm sidebar modes instead of 3 stacked card walls
   const [railMode, setRailMode] = useState('list'); // 'list' | 'ai'
@@ -252,12 +259,25 @@ export default function OrderSidebar({
         {/* Mode A: Editable Parts List */}
         {railMode === 'list' && (
           <div className="mt-3.5">
+            {parts.length > 0 && (
+              <div className="mb-2 flex items-center justify-between text-[12px] text-[#5E6066]">
+                <span>{parts.length} kalem · {totalPieceCount} parça</span>
+                <button
+                  type="button"
+                  onClick={onClearParts}
+                  className="text-[#5E6066] underline-offset-2 hover:text-[#A33622] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                >
+                  Listeyi temizle
+                </button>
+              </div>
+            )}
+
             {parts.length === 0 ? (
-              <div className="rounded-md border border-dashed border-[#D8D7D0] p-5 text-center text-[13px] text-[#5E6066]">
-                Kesim listesi boş. Aşağıdan parça ekleyin veya AI sekmesinden mesaj yapıştırın.
+              <div className="rounded-md border border-dashed border-[#D8D7D0] bg-[#FAF9F6] px-4 py-6 text-center text-[13px] text-[#5E6066]">
+                Henüz parça eklenmedi. Aşağıdan elle ekleyin veya hazır demo listesini yükleyin.
               </div>
             ) : (
-              <div className="max-h-[410px] space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
                 {parts.map((part) => {
                   const color = getCustomerColor(part.customer, customerNames);
                   return (
@@ -355,6 +375,32 @@ export default function OrderSidebar({
                 })}
               </div>
             )}
+
+            {/* Primary Workflow Actions: Demo List + Calculate Cut Plan (placed right above manual add form) */}
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#EFEFEA] pt-3">
+              <button
+                type="button"
+                onClick={onLoadDemoParts}
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D8D7D0] bg-white px-2.5 py-2 text-[12px] font-medium text-[#141517] transition-colors hover:border-[#141517] hover:bg-[#FAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+              >
+                <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Demo Listesi Ekle</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={parts.length === 0}
+                onClick={onCalculate}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-[12px] font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                  hasPendingChanges || !hasCalculated
+                    ? 'bg-[#B8501A] hover:bg-[#9C4214] focus-visible:ring-[#B8501A]'
+                    : 'bg-[#141517] hover:bg-[#2A2C30] focus-visible:ring-[#141517]'
+                }`}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{hasCalculated && hasPendingChanges ? 'Yeniden Hesapla' : 'Kesim Hesabını Yap'}</span>
+              </button>
+            </div>
 
             {/* Quick manual add */}
             <form onSubmit={handleAddManualPart} className="mt-3 space-y-2 border-t border-[#EFEFEA] pt-3">
