@@ -65,7 +65,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
 
   function handleCopyWhatsApp() {
     const lines = [
-      `*ARIAD KESİM EMRİ — ${sheet.label}*`,
+      `*CUTMAXXER (by Ariad) KESİM EMRİ — ${sheet.label}*`,
       `Malzeme: ${material.name} | Bıçak Payı: ${(result.kerfCm * 10).toFixed(1)} mm`,
       `Toplam Kesim: ${steps.length} adım | Yerleşen: ${sheet.placed.length} parça`,
       '',
@@ -105,7 +105,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => downloadDxf(`ariad-plaka-${safeIndex + 1}.dxf`, generatePlanDxf({ sheets: [sheet] }, material.name))}
+            onClick={() => downloadDxf(`cutmaxxer-plaka-${safeIndex + 1}.dxf`, generatePlanDxf({ sheets: [sheet] }, material.name))}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] hover:border-[#00B5AD] hover:text-[#0B7A75]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />

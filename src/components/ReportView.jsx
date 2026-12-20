@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Printer, Sparkles, Loader2, TrendingDown } from 'lucide-react';
-import { BRAND_NAME } from '../data/presets.js';
+import { BRAND_NAME, BRAND_MAKER } from '../data/presets.js';
 import { generateConceptPreview } from '../services/aiClient.js';
 
 function fmtTl(val) {
@@ -106,12 +106,16 @@ export default function ReportView({ result, parts }) {
           <div className="flex items-start gap-3">
             <img
               src="/ariad-logo.png"
-              alt="Ariad logosu"
+              alt="Cutmaxxer by Ariad logosu"
               className="mt-0.5 h-10 w-10 shrink-0 rounded-lg border border-[#D8E4EE] bg-white p-0.5 object-contain"
             />
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-widest text-[#0B7A75]">
-                {BRAND_NAME} · Hammadde Verimlilik &amp; Teklif Raporu
+              <div className="flex flex-wrap items-baseline gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#0B7A75]">
+                <span translate="no">{BRAND_NAME}</span>
+                <span translate="no" className="text-[10px] font-medium normal-case tracking-normal text-[#52667D]">
+                  {BRAND_MAKER}
+                </span>
+                <span>· Hammadde Verimlilik &amp; Teklif Raporu</span>
               </div>
               <h2 className="mt-1 text-[20px] font-bold tracking-tight text-[#0F2544]">
                 {material.name} — {plate.label}

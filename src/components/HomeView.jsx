@@ -1,5 +1,5 @@
 import React from 'react';
-import { DEMO_SCENARIOS, MATERIALS } from '../data/presets.js';
+import { BRAND_NAME, BRAND_MAKER, DEMO_SCENARIOS, MATERIALS } from '../data/presets.js';
 
 const COMPARISON_ROWS = [
   {
@@ -297,8 +297,10 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, onLaunchI
             </h2>
             <p className="mt-2 text-[15px] text-[#4A6078]">
               OptiCut ve MaxCut tek bilgisayarda pasif kesim listesi üretir.{' '}
-              <span translate="no" className="font-semibold text-[#0F2544]">Ariad Experimental</span> satın alma, tasarım, kesim ve artık rafını tek
-              akışta birleştirir.
+              <span translate="no" className="font-semibold text-[#0F2544]">
+                {BRAND_NAME}
+              </span>{' '}
+              satın alma, tasarım, kesim ve artık rafını tek akışta birleştirir.
             </p>
           </div>
 
@@ -309,7 +311,10 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, onLaunchI
                   <th className="px-5 py-3.5">Özellik</th>
                   <th className="px-5 py-3.5">Masaüstü Programlar</th>
                   <th className="bg-[#E7F8F7]/70 px-5 py-3.5 text-[#0B7A75]" translate="no">
-                    Ariad Experimental
+                    <span>{BRAND_NAME}</span>{' '}
+                    <span className="text-[10px] font-medium normal-case tracking-normal text-[#4A7578]">
+                      {BRAND_MAKER}
+                    </span>
                   </th>
                 </tr>
               </thead>

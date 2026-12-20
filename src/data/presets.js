@@ -1,4 +1,5 @@
-export const BRAND_NAME = 'Ariad Experimental';
+export const BRAND_NAME = 'Cutmaxxer';
+export const BRAND_MAKER = 'by Ariad';
 export const BRAND_SUBTITLE = 'Akıllı Plaka & Kesim Verimlilik Kokpiti';
 
 export const CUSTOMER_PALETTE = [

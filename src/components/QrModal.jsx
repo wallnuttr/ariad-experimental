@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { Printer, X } from 'lucide-react';
+import { BRAND_NAME, BRAND_MAKER } from '../data/presets.js';
 
 /**
  * Tek birleşik yazdırılabilir QR etiketi (hem raf artıkları hem kesilen parçalar için).
@@ -50,8 +51,9 @@ export default function QrModal({ item, onClose }) {
         </div>
 
         <div className="mt-4 flex flex-col items-center rounded-lg border-2 border-[#0F2544] bg-white p-4 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B7A75]" translate="no">
-            Ariad Experimental
+          <div className="flex flex-col items-center leading-tight" translate="no">
+            <span className="text-[12px] font-extrabold tracking-tight text-[#0B7A75]">{BRAND_NAME}</span>
+            <span className="text-[9.5px] font-medium text-[#627992]">{BRAND_MAKER}</span>
           </div>
           <div className="mt-1 font-mono-num text-[17px] font-bold text-[#0F2544]">{item.code}</div>
           {qrDataUrl && (

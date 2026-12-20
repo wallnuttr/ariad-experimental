@@ -1,6 +1,6 @@
 import React from 'react';
 import { Printer, RotateCcw } from 'lucide-react';
-import { BRAND_NAME } from '../data/presets.js';
+import { BRAND_NAME, BRAND_MAKER } from '../data/presets.js';
 
 export default function Header({
   view,
@@ -39,11 +39,18 @@ export default function Header({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-[#2EE6D6]/40 transition-transform group-hover:scale-105 group-hover:ring-[#2EE6D6]">
               <img
                 src="/ariad-logo.png"
-                alt="Ariad logosu"
+                alt="Cutmaxxer by Ariad logosu"
                 className="h-full w-full object-contain"
               />
             </span>
-            <span>{BRAND_NAME}</span>
+            <span className="flex flex-col leading-none">
+              <span className="text-[15.5px] font-extrabold tracking-[-0.025em] text-white transition-colors group-hover:text-[#2EE6D6]">
+                {BRAND_NAME}
+              </span>
+              <span className="mt-0.5 text-[10px] font-medium tracking-[0.03em] text-[#8FAECB]">
+                {BRAND_MAKER}
+              </span>
+            </span>
           </button>
 
           <nav aria-label="Ana gezinme" className="flex items-center gap-5">

@@ -282,7 +282,7 @@ export default function CuttingView({
 
           <button
             type="button"
-            onClick={() => downloadDxf(`ariad-${material.id}-plan.dxf`, generatePlanDxf(active, material.name))}
+            onClick={() => downloadDxf(`cutmaxxer-${material.id}-plan.dxf`, generatePlanDxf(active, material.name))}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D4E2EE] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:text-[#0B7A75] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
