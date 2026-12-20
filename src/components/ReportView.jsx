@@ -105,7 +105,7 @@ export default function ReportView({ result, parts }) {
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8E4EE] pb-4">
           <div className="flex items-start gap-3">
             <img
-              src="/ariad-logo.png"
+              src="./ariad-logo.png"
               alt="Cutmaxxer by Ariad logosu"
               className="mt-0.5 h-10 w-10 shrink-0 rounded-lg border border-[#D8E4EE] bg-white p-0.5 object-contain"
             />

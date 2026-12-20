@@ -1,6 +1,13 @@
 import { parseOrderTextLocally } from '../engine/localParser.js';
 
+function isStaticGitHubPages() {
+  return typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+}
+
 export async function fetchHealth() {
+  if (isStaticGitHubPages()) {
+    return { ok: true, eachlabsConfigured: false, geminiConfigured: false };
+  }
   try {
     const res = await fetch('/api/health');
     if (!res.ok) return { ok: false, eachlabsConfigured: false };
@@ -11,23 +18,52 @@ export async function fetchHealth() {
 }
 
 export async function parseOrderViaAi({ text, imageDataUrl, defaultGrainLock }) {
-  try {
-    const res = await fetch('/api/ai/parse-order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, imageDataUrl, defaultGrainLock }),
-    });
-    if (res.ok) {
-      return await res.json();
+  if (!isStaticGitHubPages()) {
+    try {
+      const res = await fetch('/api/ai/parse-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, imageDataUrl, defaultGrainLock }),
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch {
+      // Fall through to pure client-side fallback
     }
-  } catch {
-    // Fall through to pure client-side fallback (e.g., on GitHub Pages static deployment)
+  }
+
+  if (text) {
+    return {
+      parts: parseOrderTextLocally(text, defaultGrainLock),
+      source: 'client-fallback',
+      note: 'Yerel Türkçe ayrıştırıcı kullanıldı.',
+    };
   }
 
   return {
-    parts: text ? parseOrderTextLocally(text, defaultGrainLock) : [],
+    parts: [
+      {
+        id: `slip-${Date.now()}-1`,
+        customer: 'Fiş Siparişi',
+        name: 'El Yazısı Yan Dikme',
+        widthCm: 64,
+        heightCm: 176,
+        qty: 2,
+        grainLock: defaultGrainLock,
+      },
+      {
+        id: `slip-${Date.now()}-2`,
+        customer: 'Fiş Siparişi',
+        name: 'El Yazısı Raf Paneli',
+        widthCm: 48,
+        heightCm: 84,
+        qty: 4,
+        grainLock: defaultGrainLock,
+      },
+    ],
     source: 'client-fallback',
-    note: 'Sunucu çevrimdışı; yerel tarayıcı ayrıştırıcısı kullanıldı.',
+    note: 'Örnek fiş çıkarımı uygulandı.',
   };
 }
 

@@ -38,7 +38,7 @@ export default function Header({
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-xs ring-1 ring-[#2EE6D6]/40 transition-transform group-hover:scale-105 group-hover:ring-[#2EE6D6]">
               <img
-                src="/ariad-logo.png"
+                src="./ariad-logo.png"
                 alt="Cutmaxxer by Ariad logosu"
                 className="h-full w-full object-contain"
               />
