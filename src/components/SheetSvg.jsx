@@ -23,14 +23,23 @@ export default function SheetSvg({
   showBoundingBoxes = false,
   onSelectPiece = null,
   maxHeightPx = 360,
+  animatePieces = false,
+  pieceDelayBaseMs = 0,
+  compact = false,
 }) {
-  const pad = 16;
+  const pad = compact ? 10 : 16;
   const viewW = sheet.widthCm + pad * 2;
   const viewH = sheet.heightCm + pad * 2;
-  const patternId = `scrap-hatch-${sheet.index}-${sheet.isRemnant ? 'r' : 'n'}`;
+  const patternId = `scrap-hatch-${sheet.index}-${sheet.isRemnant ? 'r' : 'n'}-${compact ? 'c' : 'f'}`;
 
   return (
-    <div className="cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-3">
+    <div
+      className={
+        compact
+          ? 'cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-1.5'
+          : 'cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-3'
+      }
+    >
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
         className="mx-auto block w-full"
@@ -117,7 +126,7 @@ export default function SheetSvg({
           })}
 
           {/* Placed customer pieces (both rectangular and irregular/curved polygons) */}
-          {sheet.placed.map((p) => {
+          {sheet.placed.map((p, pIdx) => {
             const color = getCustomerColor(p.customer, customerNames);
             const hasPoly = Array.isArray(p.polygon) && p.polygon.length >= 3;
             const showLabel = p.placedW >= 22 && p.placedH >= 14;
@@ -139,12 +148,20 @@ export default function SheetSvg({
             const pointsStr = hasPoly ? p.polygon.map((pt) => `${pt.x},${pt.y}`).join(' ') : '';
 
             const dimmed = highlightedCustomer && p.customer !== highlightedCustomer;
+            const pieceDelayMs = animatePieces ? pieceDelayBaseMs + Math.min(pIdx * 55, 660) : 0;
+            const pieceClasses = [
+              onSelectPiece ? 'svg-piece-interactive cursor-pointer' : '',
+              animatePieces ? 'piece-snap' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
             return (
               <g
                 key={p.uid}
                 opacity={dimmed ? 0.25 : 1}
                 onClick={onSelectPiece ? () => onSelectPiece(p, sheet) : undefined}
-                className={onSelectPiece ? 'svg-piece-interactive cursor-pointer' : undefined}
+                className={pieceClasses || undefined}
+                style={animatePieces ? { animationDelay: `${pieceDelayMs}ms` } : undefined}
               >
                 <title>
                   {`${p.name} (${p.customer}) · ${p.widthCm}×${p.heightCm} cm${hasPoly ? ` · ${p.shapeType} @ ${p.angleDeg || 0}°` : ''} · ${p.qrCodeId || p.uid}`}
@@ -284,28 +301,32 @@ export default function SheetSvg({
               </g>
             ))}
 
-          {/* Outer dimension ticks */}
-          <text
-            x={sheet.widthCm / 2}
-            y={-5}
-            textAnchor="middle"
-            fill="#52667D"
-            fontSize={7}
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {sheet.widthCm} cm
-          </text>
-          <text
-            x={-6}
-            y={sheet.heightCm / 2}
-            textAnchor="middle"
-            fill="#52667D"
-            fontSize={7}
-            fontFamily="JetBrains Mono, monospace"
-            transform={`rotate(-90, -6, ${sheet.heightCm / 2})`}
-          >
-            {sheet.heightCm} cm
-          </text>
+          {/* Outer dimension ticks (hidden in compact grid cards) */}
+          {!compact && (
+            <>
+              <text
+                x={sheet.widthCm / 2}
+                y={-5}
+                textAnchor="middle"
+                fill="#52667D"
+                fontSize={7}
+                fontFamily="JetBrains Mono, monospace"
+              >
+                {sheet.widthCm} cm
+              </text>
+              <text
+                x={-6}
+                y={sheet.heightCm / 2}
+                textAnchor="middle"
+                fill="#52667D"
+                fontSize={7}
+                fontFamily="JetBrains Mono, monospace"
+                transform={`rotate(-90, -6, ${sheet.heightCm / 2})`}
+              >
+                {sheet.heightCm} cm
+              </text>
+            </>
+          )}
         </g>
       </svg>
     </div>

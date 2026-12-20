@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Printer, Sparkles, Loader2, Leaf } from 'lucide-react';
+import { Printer, Sparkles, Loader2, TrendingDown } from 'lucide-react';
 import { BRAND_NAME } from '../data/presets.js';
 import { generateConceptPreview } from '../services/aiClient.js';
 
@@ -127,7 +127,7 @@ export default function ReportView({ result, parts }) {
           </div>
         </div>
 
-        {/* Concept Visual + Financial & Carbon Summary */}
+        {/* Concept Visual + Financial & Efficiency Summary */}
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-12">
           {/* Concept Render / Architectural Fallback */}
           <div className="md:col-span-5">
@@ -160,7 +160,7 @@ export default function ReportView({ result, parts }) {
             {previewNote && <p className="mt-1.5 text-[11px] text-[#52667D]">{previewNote}</p>}
           </div>
 
-          {/* Financial + Scope 3 Carbon */}
+          {/* Financial + Material Efficiency Summary */}
           <div className="space-y-3 md:col-span-7">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#D8E4EE] bg-[#F7FBFE] p-3">
@@ -175,8 +175,8 @@ export default function ReportView({ result, parts }) {
 
             <div className="rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] p-3.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0B7A75]">
-                <Leaf className="h-3.5 w-3.5" />
-                <span>Scope 3 Gömülü Karbon &amp; Sürdürülebilirlik Karnesi</span>
+                <TrendingDown className="h-3.5 w-3.5" />
+                <span>Hammadde Verimlilik &amp; Fire Özeti</span>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 font-mono-num text-[12px]">
                 <div>
@@ -184,12 +184,12 @@ export default function ReportView({ result, parts }) {
                   <div className="font-bold text-[#0F2544]">{savings.savedPlates} adet</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#3E5269]">Önlenen Emisyon</div>
-                  <div className="font-bold text-[#0B7A75]">{savings.savedCo2Kg} kg CO₂</div>
+                  <div className="text-[10px] text-[#3E5269]">Net Tasarruf</div>
+                  <div className="font-bold text-[#0B7A75]">{fmtTl(savings.netSavedTl)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#3E5269]">Ağaç Eşdeğeri</div>
-                  <div className="font-bold text-[#0F2544]">{savings.equivalentTrees} ağaç/yıl</div>
+                  <div className="text-[10px] text-[#3E5269]">Kullanılan Artık</div>
+                  <div className="font-bold text-[#0F2544]">{active.remnantsUsedCount} raf artığı</div>
                 </div>
               </div>
               <p className="mt-2 text-[11px] text-[#3E5269]">

@@ -19,7 +19,6 @@ export const MATERIALS = [
     trimCm: 1.0,
     grainLockDefault: true,
     scrapValuePerM2: 0,
-    co2KgPerM2: 12.6,
     minRemnantCm: 40,
     defaultLot: 'LOT-2026-A1',
     plateSizes: [
@@ -38,7 +37,6 @@ export const MATERIALS = [
     trimCm: 1.0,
     grainLockDefault: true,
     scrapValuePerM2: 45,
-    co2KgPerM2: 24.0,
     minRemnantCm: 40,
     defaultLot: 'LOT-ACP-7016',
     plateSizes: [
@@ -57,7 +55,6 @@ export const MATERIALS = [
     trimCm: 0.5,
     grainLockDefault: false,
     scrapValuePerM2: 210,
-    co2KgPerM2: 24.8,
     minRemnantCm: 35,
     defaultLot: 'LOT-SAC-401',
     plateSizes: [

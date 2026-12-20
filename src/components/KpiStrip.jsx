@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingDown, Leaf, Sparkles } from 'lucide-react';
+import { TrendingDown, Layers, Sparkles } from 'lucide-react';
 import { DEMO_SCENARIOS, IRREGULAR_DEMO_SCENARIOS } from '../data/presets.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
@@ -7,6 +7,7 @@ const TL_FMT = new Intl.NumberFormat('tr-TR');
 export default function KpiStrip({
   result,
   hasCalculated,
+  calculationVersion = 0,
   cuttingMode = 'guillotine',
   activeScenarioId,
   onSelectScenario,
@@ -21,9 +22,16 @@ export default function KpiStrip({
     <section className="no-print command-band border-b border-[#0B1B33] text-white">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
         {/* Executive glassmorphic KPI tiles */}
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3 lg:max-w-[780px]">
+        <div
+          key={hasCalculated ? `kpi-${calculationVersion}` : 'kpi-empty'}
+          className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3 lg:max-w-[780px]"
+        >
           {/* Tile 1: Net Savings */}
-          <div className="rounded-xl border border-[#2EE6D6]/25 bg-white/[0.06] px-4 py-3 backdrop-blur-xs">
+          <div
+            className={`rounded-xl border border-[#2EE6D6]/25 bg-white/[0.06] px-4 py-3 backdrop-blur-xs ${
+              hasCalculated ? 'kpi-reveal' : ''
+            }`}
+          >
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
               <span>{isIrregular ? 'Net Tasarruf (Düzensiz)' : 'Net Tasarruf'}</span>
               <Sparkles className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
@@ -43,7 +51,12 @@ export default function KpiStrip({
           </div>
 
           {/* Tile 2: Net Scrap Drop with instant visual bar */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs">
+          <div
+            style={hasCalculated ? { animationDelay: '90ms' } : undefined}
+            className={`rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs ${
+              hasCalculated ? 'kpi-reveal' : ''
+            }`}
+          >
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
               <span>{isIrregular ? 'Gerçek Poligon Hurdası' : 'Net Hurda'}</span>
               <TrendingDown className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
@@ -76,21 +89,36 @@ export default function KpiStrip({
             )}
           </div>
 
-          {/* Tile 3: Carbon Saved / Interlocking Count */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs">
+          {/* Tile 3: Remnant Shelf / Interlocking Efficiency */}
+          <div
+            style={hasCalculated ? { animationDelay: '180ms' } : undefined}
+            className={`rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs ${
+              hasCalculated ? 'kpi-reveal' : ''
+            }`}
+          >
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
-              <span>{isIrregular ? 'Kenetlenme & Karbon' : 'Önlenen Karbon'}</span>
-              <Leaf className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
+              <span>{isIrregular ? 'Kenetlenme & Raf Artığı' : 'Raf Artığı Kullanımı'}</span>
+              <Layers className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
             </div>
             {hasCalculated ? (
               <div className="mt-1 flex items-baseline gap-2 whitespace-nowrap">
                 <span className="font-mono-num text-[22px] font-extrabold leading-none text-white">
-                  {savings.savedCo2Kg}&nbsp;<span className="text-[13px] font-semibold text-[#C6D8EC]">kg CO₂</span>
+                  {isIrregular ? (
+                    <>
+                      {bboxComparison?.interlockedCount || 0}&nbsp;
+                      <span className="text-[13px] font-semibold text-[#C6D8EC]">parça</span>
+                    </>
+                  ) : (
+                    <>
+                      {active.remnantsUsedCount}&nbsp;
+                      <span className="text-[13px] font-semibold text-[#C6D8EC]">adet</span>
+                    </>
+                  )}
                 </span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#9EC0DF]">
                   {isIrregular
-                    ? `${bboxComparison?.interlockedCount || 0} kenetlenme`
-                    : `${active.remnantsUsedCount} artık`}
+                    ? `${active.remnantsUsedCount} raf artığı`
+                    : `${active.generatedRemnants.length} temiz artık`}
                 </span>
               </div>
             ) : (

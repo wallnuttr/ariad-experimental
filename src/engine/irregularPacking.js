@@ -1113,14 +1113,11 @@ export function runIrregularOptimization({
     };
   }
 
-  const plateAreaM2 = (plate.widthCm * plate.heightCm) / 10000;
   const savedPlates = Math.max(0, baselinePlates - activePlan.newPlatesCount);
   const grossSavedTl = savedPlates * plate.priceTl;
   const scrapCreditBaselineTl = Math.round(((baselineSheetArea - baselineTrueUsedArea) / 10000) * material.scrapValuePerM2);
   const scrapCreditActiveTl = Math.round((activePlan.netScrapAreaCm2 / 10000) * material.scrapValuePerM2);
   const netSavedTl = Math.max(0, baselineCostTl - scrapCreditBaselineTl - (activePlan.newPlatesCostTl - scrapCreditActiveTl));
-  const savedCo2Kg = +(savedPlates * plateAreaM2 * material.co2KgPerM2).toFixed(1);
-  const equivalentTrees = +(savedCo2Kg / 21).toFixed(1);
 
   const totalActiveUsedArea = Math.max(1, activePlan.totalUsedAreaCm2);
   const customerBreakdown = customerNames.map((cust) => {
@@ -1166,8 +1163,6 @@ export function runIrregularOptimization({
       grossSavedTl,
       netSavedTl,
       wasteDropPoints: +(baselineWastePct - activePlan.trueScrapPct).toFixed(1),
-      savedCo2Kg,
-      equivalentTrees,
     },
     customerBreakdown,
   };
