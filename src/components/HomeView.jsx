@@ -62,21 +62,12 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, onLaunchI
                 >
                   Kokpiti Aç
                 </button>
-                {onLaunchIrregular && (
-                  <button
-                    type="button"
-                    onClick={onLaunchIrregular}
-                    className="min-h-[46px] rounded-lg border border-[#2EE6D6]/50 bg-[#2EE6D6]/12 px-5 py-3 text-[14px] font-bold text-[#7CF3E8] transition-colors hover:border-[#2EE6D6] hover:bg-[#2EE6D6]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2544]"
-                  >
-                    Kıvrımlı CNC / Lazer Modu →
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => onLaunchScenario(DEMO_SCENARIOS[0].id)}
                   className="min-h-[46px] rounded-lg border border-white/25 bg-white/8 px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:border-[#2EE6D6] hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2544]"
                 >
-                  Düz Giyotin Senaryosu
+                  Örnek MDFLAM Senaryosunu Gör
                 </button>
               </div>
 
@@ -289,6 +280,31 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, onLaunchI
               );
             })}
           </div>
+
+          {onLaunchIrregular && (
+            <div className="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-[#B4E6E2] bg-gradient-to-r from-[#0F2544] via-[#133158] to-[#0E3A4D] p-6 text-white shadow-sm sm:flex-row sm:items-center">
+              <div className="max-w-[66ch]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#2EE6D6]/35 bg-white/10 px-3 py-0.5 font-mono-num text-[11px] font-semibold text-[#7CF3E8]">
+                  Ayrı İhtimal Planı · Düzensiz Şekil (CNC &amp; Lazer)
+                </div>
+                <h3 className="mt-2.5 text-[18px] font-bold tracking-[-0.015em] text-white">
+                  Parçalar dikdörtgen değil de yamuk veya düzensiz şekilli olsaydı?
+                </h3>
+                <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[#C8D9EC]">
+                  Yamuk, L-köşe, kemerli, U-çentikli ve S-dalga parçaları NFP + BLF + sürekli sıkıştırma motoruyla
+                  birbirine kenetleyerek klasik kutu yerleşimine göre ekstra plaka tasarrufu sağlar. 3 ürün grubunda da
+                  ayrı mod olarak çalışır.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onLaunchIrregular}
+                className="min-h-[44px] shrink-0 rounded-lg bg-[#00B5AD] px-5 py-2.5 text-[13.5px] font-bold text-[#07202D] shadow-xs transition-colors hover:bg-[#2EE6D6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2544]"
+              >
+                Düzensiz Şekil Modunu Aç →
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

@@ -46,14 +46,14 @@ export default function CuttingView({
           <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[#0F2544]">
             {pendingPartCount === 0
               ? isIrregular
-                ? 'Kıvrımlı CNC / Lazer parçaları bekleniyor'
+                ? 'Düzensiz şekil parçaları bekleniyor'
                 : 'Kesim planı için parça bekleniyor'
               : `${pendingPartCount} parça hesaplamaya hazır`}
           </h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[#52667D]">
             {pendingPartCount === 0
               ? isIrregular
-                ? 'Yamuk, L-köşe, kemerli, U-çentikli veya S-dalga parçaları ekleyin ya da hazır kıvrımlı CNC senaryosunu tek tıkla yükleyin.'
+                ? 'Yamuk, L-köşe, kemerli, U-çentikli veya S-dalga parçaları ekleyin ya da hazır düzensiz şekil senaryosunu tek tıkla yükleyin.'
                 : 'Sol panelden ölçü girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla başlatın.'
               : isIrregular
                 ? 'NFP + BLF + Sürekli Sıkıştırma (ILSQN) motoruyla parçaları iç içe kenetleyin ve klasik kutu yerleşimiyle farkı görün.'
@@ -62,7 +62,7 @@ export default function CuttingView({
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#52667D]">
             <span className={`rounded-full px-3 py-1 ${pendingPartCount === 0 ? 'bg-[#0F2544] text-white' : 'bg-[#E7F8F7] text-[#0B7A75]'}`}>
-              1 · {isIrregular ? 'Kıvrımlı Demo Ekle' : 'Demo Listesi Ekle'}
+              1 · Demo Listesi Ekle
             </span>
             <span className="text-[#9FB5C9]">→</span>
             <span className={`rounded-full px-3 py-1 ${pendingPartCount > 0 ? 'bg-[#00B5AD] text-[#07202D]' : 'bg-[#EDF4FA]'}`}>
@@ -116,7 +116,7 @@ export default function CuttingView({
               <Sparkles className="h-4 w-4" aria-hidden="true" />
             </span>
             <p className="text-[13.5px] leading-snug text-[#0F2544]">
-              <strong className="font-bold text-[#0B7A75]">Kıvrımlı CNC / Lazer Nesting (NFP + BLF + Sıkıştırma): </strong>
+              <strong className="font-bold text-[#0B7A75]">Düzensiz Şekil Yerleştirme (NFP + BLF + Sıkıştırma): </strong>
               <strong className="font-mono-num">{bboxComparison.interlockedCount} parça</strong> birbirinin eğimli kenarına veya iç oyuğuna sıfır çakışmayla kenetlendi.
               {bboxComparison.savedPlatesVsBbox > 0 ? (
                 <>

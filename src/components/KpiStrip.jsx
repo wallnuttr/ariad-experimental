@@ -25,7 +25,7 @@ export default function KpiStrip({
           {/* Tile 1: Net Savings */}
           <div className="rounded-xl border border-[#2EE6D6]/25 bg-white/[0.06] px-4 py-3 backdrop-blur-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
-              <span>{isIrregular ? 'Net Tasarruf (Kıvrımlı)' : 'Net Tasarruf'}</span>
+              <span>{isIrregular ? 'Net Tasarruf (Düzensiz)' : 'Net Tasarruf'}</span>
               <Sparkles className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
             </div>
             {hasCalculated ? (

@@ -18,9 +18,9 @@ const EPS = 1e-6;
 export const SHAPE_CATALOG = [
   { id: 'trapezoid', label: 'Yamuk', shortLabel: 'Yamuk', hint: '180° ters kenetlenir' },
   { id: 'l-shape', label: 'L-Parça', shortLabel: 'L-Köşe', hint: 'İç boşluğa parça sığar' },
-  { id: 'arch', label: 'Kemerli / Kıvrımlı', shortLabel: 'Kemerli', hint: 'CNC yay konturu' },
+  { id: 'arch', label: 'Kemerli', shortLabel: 'Kemerli', hint: 'Yay konturlu parça' },
   { id: 'notch', label: 'U-Çentikli', shortLabel: 'Çentikli', hint: 'Oyuğa parça yerleşir' },
-  { id: 'wave', label: 'Kıvrımlı S-Dalga', shortLabel: 'S-Dalga', hint: 'Kıvrımlar iç içe geçer' },
+  { id: 'wave', label: 'S-Dalga', shortLabel: 'S-Dalga', hint: 'Eğri kenarlar iç içe geçer' },
   { id: 'rect', label: 'Dikdörtgen', shortLabel: 'Kutu', hint: 'Klasik düz parça' },
 ];
 

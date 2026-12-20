@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { LayoutGrid, Scissors, Archive, FileText } from 'lucide-react';
 import {
   DEMO_SCENARIOS,
@@ -92,6 +92,7 @@ export default function App() {
   const [selectedSheetIndex, setSelectedSheetIndex] = useState(0);
   const [health, setHealth] = useState({ ok: false, eachlabsConfigured: false, geminiConfigured: false });
   const [remnantsSavedNotice, setRemnantsSavedNotice] = useState('');
+  const savedModeStateRef = useRef({ guillotine: null, irregular: null });
 
   useEffect(() => {
     fetchHealth().then(setHealth);
@@ -275,39 +276,91 @@ export default function App() {
 
   function handleChangeCuttingMode(nextMode) {
     if (nextMode === cuttingMode) return;
+    // Save current mode's workspace so switching back restores the regular demo seamlessly
+    savedModeStateRef.current[cuttingMode] = {
+      activeScenarioId,
+      materialId,
+      plateId,
+      kerfCm,
+      trimCm,
+      parts: parts.map((p) => ({ ...p })),
+      committedParts: committedParts ? committedParts.map((p) => ({ ...p })) : null,
+      selectedSheetIndex,
+    };
+
+    const restored = savedModeStateRef.current[nextMode];
+    setCuttingMode(nextMode);
+    setRemnantsSavedNotice('');
+
+    if (restored) {
+      setActiveScenarioId(restored.activeScenarioId);
+      setMaterialId(restored.materialId);
+      setPlateId(restored.plateId);
+      setKerfCm(restored.kerfCm);
+      setTrimCm(restored.trimCm);
+      setParts(restored.parts);
+      setCommittedParts(restored.committedParts);
+      setSelectedSheetIndex(restored.selectedSheetIndex);
+      if (restored.committedParts) setCalculationVersion((v) => v + 1);
+      return;
+    }
+
     const pool = nextMode === 'irregular' ? IRREGULAR_DEMO_SCENARIOS : DEMO_SCENARIOS;
     const sc = pool[0];
     const mat = getMaterialById(sc.materialId);
-    setCuttingMode(nextMode);
     setActiveScenarioId(sc.id);
     setMaterialId(sc.materialId);
     setPlateId(sc.plateId);
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
-    setParts([]);
-    setCommittedParts(null);
+    if (nextMode === 'irregular') {
+      const snapshot = sc.parts.map((p) => ({ ...p }));
+      setParts(snapshot);
+      setCommittedParts(snapshot);
+      setCalculationVersion((v) => v + 1);
+    } else {
+      setParts([]);
+      setCommittedParts(null);
+    }
     setSelectedSheetIndex(0);
-    setRemnantsSavedNotice('');
   }
 
   function handleSelectScenario(scenarioId) {
     const allScenarios = [...DEMO_SCENARIOS, ...IRREGULAR_DEMO_SCENARIOS];
     const sc = allScenarios.find((s) => s.id === scenarioId);
     if (!sc) return;
+    const targetMode = sc.mode === 'irregular' ? 'irregular' : 'guillotine';
     const mat = getMaterialById(sc.materialId);
-    setCuttingMode(sc.mode === 'irregular' ? 'irregular' : 'guillotine');
+    setCuttingMode(targetMode);
     setActiveScenarioId(sc.id);
     setMaterialId(sc.materialId);
     setPlateId(sc.plateId);
     setKerfCm(mat.kerfCm);
     setTrimCm(mat.trimCm);
-    setParts([]);
-    setCommittedParts(null);
+    if (targetMode === 'irregular') {
+      const snapshot = sc.parts.map((p) => ({ ...p }));
+      setParts(snapshot);
+      setCommittedParts(snapshot);
+      setCalculationVersion((v) => v + 1);
+    } else {
+      setParts([]);
+      setCommittedParts(null);
+    }
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
   }
 
   function handleLaunchIrregularFromHome() {
+    savedModeStateRef.current.guillotine = {
+      activeScenarioId,
+      materialId,
+      plateId,
+      kerfCm,
+      trimCm,
+      parts: parts.map((p) => ({ ...p })),
+      committedParts: committedParts ? committedParts.map((p) => ({ ...p })) : null,
+      selectedSheetIndex,
+    };
     const sc = IRREGULAR_DEMO_SCENARIOS[0];
     const mat = getMaterialById(sc.materialId);
     setCuttingMode('irregular');
@@ -334,7 +387,7 @@ export default function App() {
 
   function handleSelectMaterial(newMatId) {
     const mat = getMaterialById(newMatId);
-    const matchingScenario = DEMO_SCENARIOS.find((s) => s.materialId === mat.id);
+    const matchingScenario = scenarioPool.find((s) => s.materialId === mat.id);
     if (matchingScenario) setActiveScenarioId(matchingScenario.id);
     setMaterialId(mat.id);
     setPlateId(mat.defaultPlateId);
@@ -401,6 +454,7 @@ export default function App() {
   }
 
   function handleResetAll() {
+    savedModeStateRef.current = { guillotine: null, irregular: null };
     const fresh = resetRemnants();
     setRemnants(fresh);
     setSavedPlanSignatures([]);

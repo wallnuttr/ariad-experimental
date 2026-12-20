@@ -99,12 +99,12 @@ export default function Header({
             {onChangeCuttingMode && (
               <div
                 role="group"
-                aria-label="Kesim motoru modu"
+                aria-label="Şekil kategorisi"
                 className="hidden items-center gap-0.5 rounded-lg bg-white/[0.07] p-0.5 ring-1 ring-white/15 sm:inline-flex"
               >
                 {[
-                  { id: 'guillotine', label: 'Giyotin (Düz)' },
-                  { id: 'irregular', label: 'Kıvrımlı CNC / Lazer' },
+                  { id: 'guillotine', label: 'Düzenli Şekil' },
+                  { id: 'irregular', label: 'Düzensiz Şekil' },
                 ].map((m) => {
                   const active = cuttingMode === m.id;
                   return (

@@ -140,36 +140,55 @@ export const DEMO_SCENARIOS = [
 
 export const IRREGULAR_DEMO_SCENARIOS = [
   {
-    id: 'kivrimli-cnc-mobilya',
+    id: 'duzensiz-cnc-mdflam',
     mode: 'irregular',
-    title: 'Kıvrımlı CNC Mobilya & L-Köşe Masa (MDFLAM)',
-    shortLabel: '1 · Kıvrımlı CNC',
+    title: 'Düzensiz CNC Mobilya & L-Köşe Masa (MDFLAM)',
+    shortLabel: '1 · MDFLAM',
     description:
-      'Yamuk yan panellerin 180° ters kenetlenmesi, L-köşe masaların iç oyuğuna raf yerleşimi ve kemerli/S-dalga CNC parçalarının sıfır çakışmalı nesting çözümü.',
+      'Yamuk yan panellerin 180° ters kenetlenmesi, L-köşe masaların iç oyuğuna raf yerleşimi ve kemerli/S-dalga CNC parçalarının sıfır çakışmalı çözümü.',
     materialId: 'mdflam-18',
     plateId: 'mdf-210x280',
     sampleWhatsapp:
-      'Atölye Kavis için 4 adet 95x140 yamuk yan panel, 2 adet 110x125 L-masa tablası ve 4 adet 52x60 iç raf, CNC kesim.',
+      'Atölye Kavis için 4 adet 92x138 yamuk yan panel, 2 adet 112x126 L-masa tablası ve 4 adet 48x56 iç raf, CNC kesim.',
     parts: [
       { id: 'ir-1', customer: 'Atölye Kavis', name: 'L-Köşe Masa Tablası', widthCm: 112, heightCm: 126, qty: 2, shapeType: 'l-shape', grainLock: true },
       { id: 'ir-2', customer: 'Atölye Kavis', name: 'Yamuk Merdiven Yanı', widthCm: 92, heightCm: 138, qty: 4, shapeType: 'trapezoid', grainLock: true },
       { id: 'ir-3', customer: 'Nordic Loft', name: 'Kemerli Gardırop Kapağı', widthCm: 64, heightCm: 122, qty: 3, shapeType: 'arch', grainLock: true },
-      { id: 'ir-4', customer: 'Nordic Loft', name: 'Kıvrımlı S-Dekor Panel', widthCm: 56, heightCm: 118, qty: 3, shapeType: 'wave', grainLock: false },
+      { id: 'ir-4', customer: 'Nordic Loft', name: 'S-Dalga Dekor Panel', widthCm: 56, heightCm: 118, qty: 3, shapeType: 'wave', grainLock: false },
       { id: 'ir-5', customer: 'Studio Form', name: 'U-Çentikli Kablo Gövde', widthCm: 82, heightCm: 92, qty: 2, shapeType: 'notch', grainLock: false },
       { id: 'ir-6', customer: 'Studio Form', name: 'Oyuk İçi Ara Raf', widthCm: 48, heightCm: 56, qty: 4, shapeType: 'rect', grainLock: false },
     ],
   },
   {
-    id: 'yamuk-lazer-sac',
+    id: 'duzensiz-kompozit',
+    mode: 'irregular',
+    title: 'Düzensiz Cephe & Tabela Kompozit',
+    shortLabel: '2 · Kompozit',
+    description:
+      'Eğimli cephe yamuk kasetleri, L-köşe parapetler ve kemerli mağaza alın panellerinin 4 mm alüminyum kompozit üzerinde iç içe yerleştirilmesi.',
+    materialId: 'acp-4',
+    plateId: 'acp-125x320',
+    sampleWhatsapp:
+      'Merkez Plaza için 6 adet 68x118 yamuk cephe kaseti, 4 adet 76x104 L-köşe parapet ve 4 adet 48x82 kemerli tabela.',
+    parts: [
+      { id: 'ia-1', customer: 'Merkez Plaza', name: 'Yamuk Cephe Kaseti', widthCm: 68, heightCm: 118, qty: 6, shapeType: 'trapezoid', grainLock: true },
+      { id: 'ia-2', customer: 'Merkez Plaza', name: 'L-Köşe Parapet', widthCm: 76, heightCm: 104, qty: 4, shapeType: 'l-shape', grainLock: true },
+      { id: 'ia-3', customer: 'Nord Tabela', name: 'Kemerli Tabela Yüzeyi', widthCm: 48, heightCm: 82, qty: 4, shapeType: 'arch', grainLock: true },
+      { id: 'ia-4', customer: 'Nord Tabela', name: 'U-Çentikli Alın Bandı', widthCm: 58, heightCm: 90, qty: 3, shapeType: 'notch', grainLock: true },
+      { id: 'ia-5', customer: 'Nord Tabela', name: 'Köşe Kapatma Parçası', widthCm: 36, heightCm: 48, qty: 4, shapeType: 'rect', grainLock: false },
+    ],
+  },
+  {
+    id: 'duzensiz-lazer-sac',
     mode: 'irregular',
     title: 'Yamuk & Girintili Lazer DKP Sac',
-    shortLabel: '2 · Lazer Sac',
+    shortLabel: '3 · DKP Sac',
     description:
       'Serbest açılı (0°/90°/180°/270°) lazer sac kesiminde yamuk braketlerin, U-çentikli şasi plakalarının ve kemerli flanşların iç içe kenetlenmesi.',
     materialId: 'dkp-15',
     plateId: 'dkp-125x250',
     sampleWhatsapp:
-      'Delta Makine lazer sac: 6 adet 62x96 yamuk braket, 4 adet 74x88 U-çentikli şasi ve 6 adet 32x40 kapak.',
+      'Delta Makine lazer sac: 6 adet 64x98 yamuk braket, 3 adet 74x88 U-çentikli şasi ve 6 adet 28x36 destek.',
     parts: [
       { id: 'ls-1', customer: 'Delta Makine', name: 'Yamuk Taşıyıcı Braket', widthCm: 64, heightCm: 98, qty: 6, shapeType: 'trapezoid', grainLock: false },
       { id: 'ls-2', customer: 'Delta Makine', name: 'U-Çentikli Şasi Plaka', widthCm: 74, heightCm: 88, qty: 3, shapeType: 'notch', grainLock: false },
