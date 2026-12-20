@@ -8,6 +8,7 @@ const TL_FMT = new Intl.NumberFormat('tr-TR');
 
 export default function CuttingView({
   result,
+  cuttingMode = 'guillotine',
   hasCalculated,
   pendingPartCount,
   calculationVersion,
@@ -20,9 +21,11 @@ export default function CuttingView({
   onLoadDemoParts,
   onCalculate,
 }) {
-  const { active, customerNames, plate, material } = result;
+  const { active, customerNames, plate, material, bboxComparison } = result;
+  const isIrregular = cuttingMode === 'irregular';
   const [sheetFilter, setSheetFilter] = useState('all'); // 'all' | 'new' | 'remnant'
   const [highlightedCustomer, setHighlightedCustomer] = useState(null);
+  const [showBoundingBoxes, setShowBoundingBoxes] = useState(false);
   const [qrPiece, setQrPiece] = useState(null);
 
   // Calm empty stage until user adds parts and clicks "Kesim Hesapla"
@@ -42,25 +45,33 @@ export default function CuttingView({
           </div>
           <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[#0F2544]">
             {pendingPartCount === 0
-              ? 'Kesim planı için parça bekleniyor'
+              ? isIrregular
+                ? 'Kıvrımlı CNC / Lazer parçaları bekleniyor'
+                : 'Kesim planı için parça bekleniyor'
               : `${pendingPartCount} parça hesaplamaya hazır`}
           </h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[#52667D]">
             {pendingPartCount === 0
-              ? 'Sol panelden ölçü girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla başlatın.'
-              : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm tasarruf fırsatını anında hesaplayın.'}
+              ? isIrregular
+                ? 'Yamuk, L-köşe, kemerli, U-çentikli veya S-dalga parçaları ekleyin ya da hazır kıvrımlı CNC senaryosunu tek tıkla yükleyin.'
+                : 'Sol panelden ölçü girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla başlatın.'
+              : isIrregular
+                ? 'NFP + BLF + Sürekli Sıkıştırma (ILSQN) motoruyla parçaları iç içe kenetleyin ve klasik kutu yerleşimiyle farkı görün.'
+                : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm tasarruf fırsatını anında hesaplayın.'}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#52667D]">
             <span className={`rounded-full px-3 py-1 ${pendingPartCount === 0 ? 'bg-[#0F2544] text-white' : 'bg-[#E7F8F7] text-[#0B7A75]'}`}>
-              1 · Demo Listesi Ekle
+              1 · {isIrregular ? 'Kıvrımlı Demo Ekle' : 'Demo Listesi Ekle'}
             </span>
             <span className="text-[#9FB5C9]">→</span>
             <span className={`rounded-full px-3 py-1 ${pendingPartCount > 0 ? 'bg-[#00B5AD] text-[#07202D]' : 'bg-[#EDF4FA]'}`}>
               2 · Kesim Hesabını Yap
             </span>
             <span className="text-[#9FB5C9]">→</span>
-            <span className="rounded-full bg-[#EDF4FA] px-3 py-1">3 · 1 cm ile Plaka Kurtar</span>
+            <span className="rounded-full bg-[#EDF4FA] px-3 py-1">
+              3 · {isIrregular ? 'Kutu vs Gerçek Nesting' : '1 cm ile Plaka Kurtar'}
+            </span>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
@@ -97,8 +108,42 @@ export default function CuttingView({
 
   return (
     <div key={calculationVersion} style={{ viewTransitionName: 'cutting-stage' }} className="space-y-5">
-      {/* Layer 1: High-impact executive 2 cm opportunity strip */}
-      {designOpportunity && (
+      {/* Layer 1A: Irregular CNC/Laser Polygon Interlocking Advantage Banner */}
+      {isIrregular && bboxComparison && (
+        <div className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#B4E6E2] border-l-4 border-l-[#00B5AD] bg-gradient-to-r from-[#E7F8F7] via-[#F4FCFB] to-white px-5 py-4 shadow-xs sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F2544] text-[#2EE6D6]">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="text-[13.5px] leading-snug text-[#0F2544]">
+              <strong className="font-bold text-[#0B7A75]">Kıvrımlı CNC / Lazer Nesting (NFP + BLF + Sıkıştırma): </strong>
+              <strong className="font-mono-num">{bboxComparison.interlockedCount} parça</strong> birbirinin eğimli kenarına veya iç oyuğuna sıfır çakışmayla kenetlendi.
+              {bboxComparison.savedPlatesVsBbox > 0 ? (
+                <>
+                  {' '}Klasik dikdörtgen kutu (bounding-box) yerleşimi <strong className="font-mono-num">{bboxComparison.pooledBboxPlates} plaka</strong> isterken, gerçek çokgen yerleşimi <strong className="font-mono-num text-[#0B7A75]">{active.newPlatesCount} plaka</strong> ile{' '}
+                  <strong className="font-mono-num text-[#0B7A75]">+{TL_FMT.format(bboxComparison.savedTlVsBbox)}&nbsp;TL</strong> ekstra tasarruf sağladı.
+                </>
+              ) : (
+                <> Gerçek çokgen konturları ve tam kerf mesafesi doğrulandı; DXF çıktısı gerçek eğri konturlarıyla hazır.</>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBoundingBoxes((v) => !v)}
+            className={`min-h-[38px] shrink-0 rounded-lg border px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+              showBoundingBoxes
+                ? 'border-[#E06D1F] bg-[#E06D1F] text-white'
+                : 'border-[#0F2544] bg-[#0F2544] text-[#2EE6D6] hover:bg-[#193A68]'
+            }`}
+          >
+            {showBoundingBoxes ? 'Kutu Sınırını Gizle' : 'Kutu vs Gerçek Göster'}
+          </button>
+        </div>
+      )}
+
+      {/* Layer 1B: High-impact executive 2 cm opportunity strip (Guillotine mode) */}
+      {!isIrregular && designOpportunity && (
         <div className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#F2C9A8] border-l-4 border-l-[#E06D1F] bg-gradient-to-r from-[#FFF7EE] via-[#FFFBF7] to-white px-5 py-4 shadow-xs sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E06D1F]/12 text-[#C85A14]">
@@ -294,14 +339,15 @@ export default function CuttingView({
                 sheet={sheet}
                 customerNames={customerNames}
                 highlightedCustomer={highlightedCustomer}
+                showBoundingBoxes={showBoundingBoxes}
                 onSelectPiece={(p, s) =>
                   setQrPiece({
-                    title: 'Parça QR Etiketi',
+                    title: isIrregular ? 'CNC / Lazer Parça QR Etiketi' : 'Parça QR Etiketi',
                     code: p.qrCodeId || p.uid,
-                    dimensions: `${p.placedW} × ${p.placedH} cm`,
+                    dimensions: `${p.widthCm} × ${p.heightCm} cm${p.angleDeg ? ` (${p.angleDeg}°)` : ''}`,
                     subtitle: `${p.name} · ${p.customer}`,
                     meta: `${s.label}`,
-                    payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}` },
+                    payload: { id: p.qrCodeId, customer: p.customer, name: p.name, shape: p.shapeType || 'rect', size: `${p.widthCm}x${p.heightCm}` },
                   })
                 }
                 maxHeightPx={340}

@@ -29,7 +29,7 @@ const COMPARISON_ROWS = [
   },
 ];
 
-export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewResult }) {
+export default function HomeView({ onEnterWorkspace, onLaunchScenario, onLaunchIrregular, previewResult }) {
   const { baseline, active, savings } = previewResult;
   const heroSheet = active.sheets.find((s) => !s.isRemnant) || active.sheets[0];
 
@@ -62,12 +62,21 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewRe
                 >
                   Kokpiti Aç
                 </button>
+                {onLaunchIrregular && (
+                  <button
+                    type="button"
+                    onClick={onLaunchIrregular}
+                    className="min-h-[46px] rounded-lg border border-[#2EE6D6]/50 bg-[#2EE6D6]/12 px-5 py-3 text-[14px] font-bold text-[#7CF3E8] transition-colors hover:border-[#2EE6D6] hover:bg-[#2EE6D6]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2544]"
+                  >
+                    Kıvrımlı CNC / Lazer Modu →
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onLaunchScenario(DEMO_SCENARIOS[0].id)}
                   className="min-h-[46px] rounded-lg border border-white/25 bg-white/8 px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:border-[#2EE6D6] hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2544]"
                 >
-                  Örnek MDFLAM Senaryosunu Gör
+                  Düz Giyotin Senaryosu
                 </button>
               </div>
 

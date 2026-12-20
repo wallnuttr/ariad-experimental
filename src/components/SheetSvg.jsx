@@ -20,6 +20,7 @@ export default function SheetSvg({
   completedStepCount = 0,
   showAllSteps = false,
   highlightedCustomer = null,
+  showBoundingBoxes = false,
   onSelectPiece = null,
   maxHeightPx = 360,
 }) {
@@ -115,16 +116,27 @@ export default function SheetSvg({
             );
           })}
 
-          {/* Placed customer pieces */}
+          {/* Placed customer pieces (both rectangular and irregular/curved polygons) */}
           {sheet.placed.map((p) => {
             const color = getCustomerColor(p.customer, customerNames);
+            const hasPoly = Array.isArray(p.polygon) && p.polygon.length >= 3;
             const showLabel = p.placedW >= 22 && p.placedH >= 14;
             const showSub = p.placedW >= 28 && p.placedH >= 22;
             const shortName = p.name.length > 15 ? `${p.name.slice(0, 14)}…` : p.name;
-            const dimText = `${p.placedW}×${p.placedH}${p.rotated ? ' ↻' : ''}`;
+            const rotSuffix = hasPoly
+              ? p.angleDeg
+                ? ` ${p.angleDeg}°`
+                : ''
+              : p.rotated
+                ? ' ↻'
+                : '';
+            const dimText = `${p.widthCm}×${p.heightCm}${rotSuffix}`;
             const maxByWidth = (p.placedW - 6) / (Math.max(shortName.length, dimText.length) * 0.62);
-            const maxByHeight = p.placedH * (showSub ? 0.18 : 0.28);
-            const fontSize = Math.min(6.8, Math.max(3.4, Math.min(maxByWidth, maxByHeight)));
+            const maxByHeight = p.placedH * (showSub ? 0.16 : 0.24);
+            const fontSize = Math.min(6.4, Math.max(3.2, Math.min(maxByWidth, maxByHeight)));
+            const cx = hasPoly && p.labelPoint ? p.labelPoint.x : p.x + p.placedW / 2;
+            const cy = hasPoly && p.labelPoint ? p.labelPoint.y : p.y + p.placedH / 2;
+            const pointsStr = hasPoly ? p.polygon.map((pt) => `${pt.x},${pt.y}`).join(' ') : '';
 
             const dimmed = highlightedCustomer && p.customer !== highlightedCustomer;
             return (
@@ -134,18 +146,47 @@ export default function SheetSvg({
                 onClick={onSelectPiece ? () => onSelectPiece(p, sheet) : undefined}
                 className={onSelectPiece ? 'svg-piece-interactive cursor-pointer' : undefined}
               >
-                <title>{`${p.name} (${p.customer}) · ${p.placedW}×${p.placedH} cm · ${p.qrCodeId || p.uid}`}</title>
-                <rect
-                  x={p.x}
-                  y={p.y}
-                  width={p.placedW}
-                  height={p.placedH}
-                  fill={color.fill}
-                  stroke={color.stroke}
-                  strokeWidth={0.95}
-                />
+                <title>
+                  {`${p.name} (${p.customer}) · ${p.widthCm}×${p.heightCm} cm${hasPoly ? ` · ${p.shapeType} @ ${p.angleDeg || 0}°` : ''} · ${p.qrCodeId || p.uid}`}
+                </title>
+
+                {/* Optional bounding-box overlay to visually prove true polygon interlocking */}
+                {showBoundingBoxes && hasPoly && (
+                  <rect
+                    x={p.x}
+                    y={p.y}
+                    width={p.placedW}
+                    height={p.placedH}
+                    fill="none"
+                    stroke={p.interlocked ? '#E06D1F' : '#6B8199'}
+                    strokeOpacity={p.interlocked ? 0.8 : 0.45}
+                    strokeWidth={0.75}
+                    strokeDasharray="2.5 2"
+                  />
+                )}
+
+                {hasPoly ? (
+                  <polygon
+                    points={pointsStr}
+                    fill={color.fill}
+                    stroke={color.stroke}
+                    strokeWidth={1.05}
+                    strokeLinejoin="round"
+                  />
+                ) : (
+                  <rect
+                    x={p.x}
+                    y={p.y}
+                    width={p.placedW}
+                    height={p.placedH}
+                    fill={color.fill}
+                    stroke={color.stroke}
+                    strokeWidth={0.95}
+                  />
+                )}
+
                 {/* Subtle grain direction hairline inside locked panels */}
-                {p.grainLock && p.placedH >= 26 && (
+                {!hasPoly && p.grainLock && p.placedH >= 26 && (
                   <line
                     x1={p.x + 2.5}
                     y1={p.y + 4}
@@ -158,8 +199,8 @@ export default function SheetSvg({
                 )}
                 {showLabel && (
                   <text
-                    x={p.x + p.placedW / 2}
-                    y={p.y + p.placedH / 2 - (showSub ? fontSize * 0.7 : 0)}
+                    x={cx}
+                    y={cy - (showSub ? fontSize * 0.68 : 0)}
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill={color.text}
@@ -172,13 +213,13 @@ export default function SheetSvg({
                 )}
                 {showSub && (
                   <text
-                    x={p.x + p.placedW / 2}
-                    y={p.y + p.placedH / 2 + fontSize * 0.75}
+                    x={cx}
+                    y={cy + fontSize * 0.72}
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill={color.text}
                     fillOpacity={0.85}
-                    fontSize={fontSize * 0.88}
+                    fontSize={fontSize * 0.85}
                     fontFamily="JetBrains Mono, monospace"
                     fontWeight="500"
                   >
@@ -189,37 +230,59 @@ export default function SheetSvg({
             );
           })}
 
-          {/* Completed guillotine cuts (Operator Mode) */}
-          {(showAllSteps ? sheet.cutSteps : sheet.cutSteps.slice(0, completedStepCount)).map((step) => (
-            <line
-              key={`done-cut-${step.localStepNo}`}
-              x1={step.x1}
-              y1={step.y1}
-              x2={step.x2}
-              y2={step.y2}
-              stroke="#0F2544"
-              strokeOpacity={0.5}
-              strokeWidth={1.1}
-              strokeDasharray="2 2"
-            />
-          ))}
-
-          {/* Active animated guillotine blade cut line */}
-          {activeCutStep && (
-            <g>
+          {/* Completed guillotine or CNC cuts (Operator Mode) */}
+          {(showAllSteps ? sheet.cutSteps : sheet.cutSteps.slice(0, completedStepCount)).map((step) =>
+            Array.isArray(step.polygon) ? (
+              <polygon
+                key={`done-poly-${step.localStepNo}`}
+                points={step.polygon.map((pt) => `${pt.x},${pt.y}`).join(' ')}
+                fill="none"
+                stroke="#0F2544"
+                strokeOpacity={0.55}
+                strokeWidth={1.2}
+                strokeDasharray="2 2"
+              />
+            ) : (
               <line
-                x1={activeCutStep.x1}
-                y1={activeCutStep.y1}
-                x2={activeCutStep.x2}
-                y2={activeCutStep.y2}
+                key={`done-cut-${step.localStepNo}`}
+                x1={step.x1}
+                y1={step.y1}
+                x2={step.x2}
+                y2={step.y2}
+                stroke="#0F2544"
+                strokeOpacity={0.5}
+                strokeWidth={1.1}
+                strokeDasharray="2 2"
+              />
+            )
+          )}
+
+          {/* Active animated blade cut line OR CNC polygon toolpath */}
+          {activeCutStep &&
+            (Array.isArray(activeCutStep.polygon) ? (
+              <polygon
+                points={activeCutStep.polygon.map((pt) => `${pt.x},${pt.y}`).join(' ')}
+                fill="none"
                 stroke="#E06D1F"
                 strokeWidth={2.4}
+                strokeLinejoin="round"
                 className="cut-line-active"
               />
-              <circle cx={activeCutStep.x1} cy={activeCutStep.y1} r={2.6} fill="#E06D1F" />
-              <circle cx={activeCutStep.x2} cy={activeCutStep.y2} r={2.6} fill="#E06D1F" />
-            </g>
-          )}
+            ) : (
+              <g>
+                <line
+                  x1={activeCutStep.x1}
+                  y1={activeCutStep.y1}
+                  x2={activeCutStep.x2}
+                  y2={activeCutStep.y2}
+                  stroke="#E06D1F"
+                  strokeWidth={2.4}
+                  className="cut-line-active"
+                />
+                <circle cx={activeCutStep.x1} cy={activeCutStep.y1} r={2.6} fill="#E06D1F" />
+                <circle cx={activeCutStep.x2} cy={activeCutStep.y2} r={2.6} fill="#E06D1F" />
+              </g>
+            ))}
 
           {/* Outer dimension ticks */}
           <text

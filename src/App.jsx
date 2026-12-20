@@ -2,11 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { LayoutGrid, Scissors, Archive, FileText } from 'lucide-react';
 import {
   DEMO_SCENARIOS,
+  IRREGULAR_DEMO_SCENARIOS,
   INITIAL_REMNANTS,
   getMaterialById,
   getPlateById,
 } from './data/presets.js';
 import { runFullOptimization } from './engine/guillotine.js';
+import { runIrregularOptimization } from './engine/irregularPacking.js';
 import { runPlateSizeComparison, findDesignFlexibilityOpportunity } from './engine/advisor.js';
 import {
   loadRemnants,
@@ -43,9 +45,10 @@ function getInitialRoute() {
     const rawTab = params.get('tab');
     const tab = TABS.some((t) => t.id === rawTab) ? rawTab : 'cutting';
     const sub = params.get('sub') === 'report' ? 'report' : 'purchasing';
-    return { view, tab, sub };
+    const mode = params.get('mode') === 'irregular' ? 'irregular' : 'guillotine';
+    return { view, tab, sub, mode };
   } catch {
-    return { view: 'home', tab: 'cutting', sub: 'purchasing' };
+    return { view: 'home', tab: 'cutting', sub: 'purchasing', mode: 'guillotine' };
   }
 }
 
@@ -62,11 +65,13 @@ function runWithViewTransition(updateFn) {
 }
 
 export default function App() {
-  const defaultScenario = DEMO_SCENARIOS[0];
-  const defaultMat = getMaterialById(defaultScenario.materialId);
   const initialRoute = getInitialRoute();
+  const initialScenarios = initialRoute.mode === 'irregular' ? IRREGULAR_DEMO_SCENARIOS : DEMO_SCENARIOS;
+  const defaultScenario = initialScenarios[0];
+  const defaultMat = getMaterialById(defaultScenario.materialId);
 
   const [view, setView] = useState(initialRoute.view);
+  const [cuttingMode, setCuttingMode] = useState(initialRoute.mode); // 'guillotine' | 'irregular'
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
   const [businessSubTab, setBusinessSubTab] = useState(initialRoute.sub);
   const [activeScenarioId, setActiveScenarioId] = useState(defaultScenario.id);
@@ -99,9 +104,12 @@ export default function App() {
         url.searchParams.delete('view');
         url.searchParams.delete('tab');
         url.searchParams.delete('sub');
+        url.searchParams.delete('mode');
       } else {
         url.searchParams.set('view', 'app');
         url.searchParams.set('tab', activeTab);
+        if (cuttingMode === 'irregular') url.searchParams.set('mode', 'irregular');
+        else url.searchParams.delete('mode');
         if (activeTab === 'business') {
           url.searchParams.set('sub', businessSubTab);
         } else {
@@ -112,13 +120,14 @@ export default function App() {
     } catch {
       // ignore
     }
-  }, [view, activeTab, businessSubTab]);
+  }, [view, activeTab, businessSubTab, cuttingMode]);
 
   const material = useMemo(() => getMaterialById(materialId), [materialId]);
   const plate = useMemo(() => getPlateById(material, plateId), [material, plateId]);
+  const scenarioPool = cuttingMode === 'irregular' ? IRREGULAR_DEMO_SCENARIOS : DEMO_SCENARIOS;
   const activeScenario = useMemo(
-    () => DEMO_SCENARIOS.find((s) => s.id === activeScenarioId) || DEMO_SCENARIOS[0],
-    [activeScenarioId]
+    () => scenarioPool.find((s) => s.id === activeScenarioId) || scenarioPool[0],
+    [scenarioPool, activeScenarioId]
   );
 
   // Static live preview for Homepage so opening always demonstrates a real deterministic layout
@@ -143,6 +152,7 @@ export default function App() {
   const draftSignature = useMemo(
     () =>
       buildOrderSignature({
+        cuttingMode,
         materialId,
         plateId,
         kerfCm,
@@ -151,12 +161,13 @@ export default function App() {
         enableRemnants,
         parts,
       }),
-    [materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, parts]
+    [cuttingMode, materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, parts]
   );
 
   const orderSignature = useMemo(
     () =>
       buildOrderSignature({
+        cuttingMode,
         materialId,
         plateId,
         kerfCm,
@@ -165,7 +176,7 @@ export default function App() {
         enableRemnants,
         parts: activePartsForCalc,
       }),
-    [materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, activePartsForCalc]
+    [cuttingMode, materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, activePartsForCalc]
   );
 
   const hasPendingChanges = hasCalculated && draftSignature !== orderSignature;
@@ -175,20 +186,19 @@ export default function App() {
     [remnants, orderSignature]
   );
 
-  const result = useMemo(
-    () =>
-      runFullOptimization({
-        parts: activePartsForCalc,
-        material,
-        plate,
-        remnants: eligibleRemnants,
-        enablePooling,
-        enableRemnants,
-        kerfCmOverride: kerfCm,
-        trimCmOverride: trimCm,
-      }),
-    [activePartsForCalc, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]
-  );
+  const result = useMemo(() => {
+    const runner = cuttingMode === 'irregular' ? runIrregularOptimization : runFullOptimization;
+    return runner({
+      parts: activePartsForCalc,
+      material,
+      plate,
+      remnants: eligibleRemnants,
+      enablePooling,
+      enableRemnants,
+      kerfCmOverride: kerfCm,
+      trimCmOverride: trimCm,
+    });
+  }, [cuttingMode, activePartsForCalc, material, plate, eligibleRemnants, enablePooling, enableRemnants, kerfCm, trimCm]);
 
   // Customer names for sidebar color dots even before calculation
   const sidebarCustomerNames = useMemo(() => {
@@ -219,7 +229,7 @@ export default function App() {
 
   const designOpportunity = useMemo(
     () =>
-      hasCalculated
+      hasCalculated && cuttingMode === 'guillotine'
         ? findDesignFlexibilityOpportunity({
             parts: activePartsForCalc,
             material,
@@ -231,7 +241,7 @@ export default function App() {
             trimCm,
           })
         : null,
-    [hasCalculated, activePartsForCalc, material, plate, eligibleRemnants, enableRemnants, result.active, kerfCm, trimCm]
+    [hasCalculated, cuttingMode, activePartsForCalc, material, plate, eligibleRemnants, enableRemnants, result.active, kerfCm, trimCm]
   );
 
   function handleCalculate(overrideParts = null) {
@@ -263,10 +273,12 @@ export default function App() {
     setRemnantsSavedNotice('');
   }
 
-  function handleSelectScenario(scenarioId) {
-    const sc = DEMO_SCENARIOS.find((s) => s.id === scenarioId);
-    if (!sc) return;
+  function handleChangeCuttingMode(nextMode) {
+    if (nextMode === cuttingMode) return;
+    const pool = nextMode === 'irregular' ? IRREGULAR_DEMO_SCENARIOS : DEMO_SCENARIOS;
+    const sc = pool[0];
     const mat = getMaterialById(sc.materialId);
+    setCuttingMode(nextMode);
     setActiveScenarioId(sc.id);
     setMaterialId(sc.materialId);
     setPlateId(sc.plateId);
@@ -276,6 +288,41 @@ export default function App() {
     setCommittedParts(null);
     setSelectedSheetIndex(0);
     setRemnantsSavedNotice('');
+  }
+
+  function handleSelectScenario(scenarioId) {
+    const allScenarios = [...DEMO_SCENARIOS, ...IRREGULAR_DEMO_SCENARIOS];
+    const sc = allScenarios.find((s) => s.id === scenarioId);
+    if (!sc) return;
+    const mat = getMaterialById(sc.materialId);
+    setCuttingMode(sc.mode === 'irregular' ? 'irregular' : 'guillotine');
+    setActiveScenarioId(sc.id);
+    setMaterialId(sc.materialId);
+    setPlateId(sc.plateId);
+    setKerfCm(mat.kerfCm);
+    setTrimCm(mat.trimCm);
+    setParts([]);
+    setCommittedParts(null);
+    setSelectedSheetIndex(0);
+    setRemnantsSavedNotice('');
+  }
+
+  function handleLaunchIrregularFromHome() {
+    const sc = IRREGULAR_DEMO_SCENARIOS[0];
+    const mat = getMaterialById(sc.materialId);
+    setCuttingMode('irregular');
+    setActiveScenarioId(sc.id);
+    setMaterialId(sc.materialId);
+    setPlateId(sc.plateId);
+    setKerfCm(mat.kerfCm);
+    setTrimCm(mat.trimCm);
+    const snapshot = sc.parts.map((p) => ({ ...p }));
+    setParts(snapshot);
+    setCommittedParts(snapshot);
+    setCalculationVersion((v) => v + 1);
+    setActiveTab('cutting');
+    setView('app');
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function handleLaunchScenarioFromHome(scenarioId) {
@@ -368,6 +415,8 @@ export default function App() {
           setView(nextView);
           window.scrollTo({ top: 0, behavior: 'auto' });
         }}
+        cuttingMode={cuttingMode}
+        onChangeCuttingMode={handleChangeCuttingMode}
         materialId={materialId}
         onSelectMaterial={handleSelectMaterial}
         health={health}
@@ -388,18 +437,21 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             onLaunchScenario={handleLaunchScenarioFromHome}
+            onLaunchIrregular={handleLaunchIrregularFromHome}
           />
         ) : (
           <>
             <KpiStrip
               result={result}
               hasCalculated={hasCalculated}
+              cuttingMode={cuttingMode}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
             />
 
             <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
               <OrderSidebar
+                cuttingMode={cuttingMode}
                 parts={parts}
                 customerNames={sidebarCustomerNames}
                 material={material}
@@ -460,6 +512,7 @@ export default function App() {
                 {activeTab === 'cutting' && (
                   <CuttingView
                     result={result}
+                    cuttingMode={cuttingMode}
                     hasCalculated={hasCalculated}
                     pendingPartCount={pendingPartCount}
                     calculationVersion={calculationVersion}

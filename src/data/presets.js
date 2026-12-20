@@ -138,6 +138,48 @@ export const DEMO_SCENARIOS = [
   },
 ];
 
+export const IRREGULAR_DEMO_SCENARIOS = [
+  {
+    id: 'kivrimli-cnc-mobilya',
+    mode: 'irregular',
+    title: 'Kıvrımlı CNC Mobilya & L-Köşe Masa (MDFLAM)',
+    shortLabel: '1 · Kıvrımlı CNC',
+    description:
+      'Yamuk yan panellerin 180° ters kenetlenmesi, L-köşe masaların iç oyuğuna raf yerleşimi ve kemerli/S-dalga CNC parçalarının sıfır çakışmalı nesting çözümü.',
+    materialId: 'mdflam-18',
+    plateId: 'mdf-210x280',
+    sampleWhatsapp:
+      'Atölye Kavis için 4 adet 95x140 yamuk yan panel, 2 adet 110x125 L-masa tablası ve 4 adet 52x60 iç raf, CNC kesim.',
+    parts: [
+      { id: 'ir-1', customer: 'Atölye Kavis', name: 'L-Köşe Masa Tablası', widthCm: 112, heightCm: 126, qty: 2, shapeType: 'l-shape', grainLock: true },
+      { id: 'ir-2', customer: 'Atölye Kavis', name: 'Yamuk Merdiven Yanı', widthCm: 92, heightCm: 138, qty: 4, shapeType: 'trapezoid', grainLock: true },
+      { id: 'ir-3', customer: 'Nordic Loft', name: 'Kemerli Gardırop Kapağı', widthCm: 64, heightCm: 122, qty: 3, shapeType: 'arch', grainLock: true },
+      { id: 'ir-4', customer: 'Nordic Loft', name: 'Kıvrımlı S-Dekor Panel', widthCm: 56, heightCm: 118, qty: 3, shapeType: 'wave', grainLock: false },
+      { id: 'ir-5', customer: 'Studio Form', name: 'U-Çentikli Kablo Gövde', widthCm: 82, heightCm: 92, qty: 2, shapeType: 'notch', grainLock: false },
+      { id: 'ir-6', customer: 'Studio Form', name: 'Oyuk İçi Ara Raf', widthCm: 48, heightCm: 56, qty: 4, shapeType: 'rect', grainLock: false },
+    ],
+  },
+  {
+    id: 'yamuk-lazer-sac',
+    mode: 'irregular',
+    title: 'Yamuk & Girintili Lazer DKP Sac',
+    shortLabel: '2 · Lazer Sac',
+    description:
+      'Serbest açılı (0°/90°/180°/270°) lazer sac kesiminde yamuk braketlerin, U-çentikli şasi plakalarının ve kemerli flanşların iç içe kenetlenmesi.',
+    materialId: 'dkp-15',
+    plateId: 'dkp-125x250',
+    sampleWhatsapp:
+      'Delta Makine lazer sac: 6 adet 62x96 yamuk braket, 4 adet 74x88 U-çentikli şasi ve 6 adet 32x40 kapak.',
+    parts: [
+      { id: 'ls-1', customer: 'Delta Makine', name: 'Yamuk Taşıyıcı Braket', widthCm: 64, heightCm: 98, qty: 6, shapeType: 'trapezoid', grainLock: false },
+      { id: 'ls-2', customer: 'Delta Makine', name: 'U-Çentikli Şasi Plaka', widthCm: 74, heightCm: 88, qty: 3, shapeType: 'notch', grainLock: false },
+      { id: 'ls-3', customer: 'Eksen Otomasyon', name: 'L-Pano Köşe Sacı', widthCm: 70, heightCm: 84, qty: 4, shapeType: 'l-shape', grainLock: false },
+      { id: 'ls-4', customer: 'Eksen Otomasyon', name: 'Kemerli Kontrol Kapağı', widthCm: 46, heightCm: 64, qty: 4, shapeType: 'arch', grainLock: false },
+      { id: 'ls-5', customer: 'Eksen Otomasyon', name: 'Boşluk İçi Destek', widthCm: 28, heightCm: 36, qty: 6, shapeType: 'rect', grainLock: false },
+    ],
+  },
+];
+
 export function getMaterialById(id) {
   return MATERIALS.find((m) => m.id === id) || MATERIALS[0];
 }

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEMO_SCENARIOS, INITIAL_REMNANTS, getMaterialById, getPlateById } from '../src/data/presets.js';
+import { DEMO_SCENARIOS, IRREGULAR_DEMO_SCENARIOS, INITIAL_REMNANTS, getMaterialById, getPlateById } from '../src/data/presets.js';
 import { runFullOptimization } from '../src/engine/guillotine.js';
+import { runIrregularOptimization, polygonsConflict } from '../src/engine/irregularPacking.js';
 import { runPlateSizeComparison, findDesignFlexibilityOpportunity } from '../src/engine/advisor.js';
 import { parseOrderTextLocally } from '../src/engine/localParser.js';
 import { buildOrderSignature, commitGeneratedRemnants } from '../src/engine/remnants.js';
@@ -200,5 +201,49 @@ test('API proxy server serves /api/health and /api/ai/parse-order cleanly', asyn
     assert.equal(parseJson.parts.length, 2);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('2D Irregular & Curved CNC/Laser engine places all polygons with zero overlaps, kerf clearance, interlocking savings vs BBox, and true-polygon DXF', () => {
+  for (const sc of IRREGULAR_DEMO_SCENARIOS) {
+    const material = getMaterialById(sc.materialId);
+    const plate = getPlateById(material, sc.plateId);
+    const res = runIrregularOptimization({
+      parts: sc.parts,
+      material,
+      plate,
+      remnants: INITIAL_REMNANTS,
+      enablePooling: true,
+      enableRemnants: true,
+    });
+
+    assert.equal(res.active.unplaced.length, 0, `${sc.id} should place all irregular parts`);
+    assert.ok(res.active.interlockedCount >= 2, `${sc.id} should interlock irregular shapes`);
+    assert.ok(res.bboxComparison.savedPlatesVsBbox >= 1, `${sc.id} should beat pooled bounding-box packing by >= 1 plate`);
+
+    for (const sheet of res.active.sheets) {
+      for (const p of sheet.placed) {
+        assert.ok(p.bbox.minX >= sheet.trimCm - EPS);
+        assert.ok(p.bbox.minY >= sheet.trimCm - EPS);
+        assert.ok(p.bbox.maxX <= sheet.widthCm - sheet.trimCm + EPS);
+        assert.ok(p.bbox.maxY <= sheet.heightCm - sheet.trimCm + EPS);
+      }
+      for (let i = 0; i < sheet.placed.length; i += 1) {
+        for (let j = i + 1; j < sheet.placed.length; j += 1) {
+          const conflict = polygonsConflict(
+            sheet.placed[i].polygon,
+            sheet.placed[i].bbox,
+            sheet.placed[j].polygon,
+            sheet.placed[j].bbox,
+            res.kerfCm
+          );
+          assert.equal(conflict, false, `Polygon overlap/kerf conflict on ${sheet.label}`);
+        }
+      }
+    }
+
+    const dxf = generatePlanDxf(res.active, material.name);
+    assert.ok(dxf.includes('01_SHEET_BOUNDARY'));
+    assert.ok(dxf.includes('03_PART_CUTS'));
   }
 });

@@ -60,12 +60,12 @@ export function nextRemnantCode(existingList) {
   return `ART-${maxNum + 1}`;
 }
 
-export function buildOrderSignature({ materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, parts }) {
+export function buildOrderSignature({ materialId, plateId, kerfCm, trimCm, enablePooling, enableRemnants, cuttingMode = 'guillotine', parts }) {
   const partSig = parts
-    .map((p) => `${p.customer}|${p.name}|${p.widthCm}x${p.heightCm}|${p.qty}|${p.grainLock ? 1 : 0}`)
+    .map((p) => `${p.customer}|${p.name}|${p.shapeType || 'rect'}|${p.widthCm}x${p.heightCm}|${p.qty}|${p.grainLock ? 1 : 0}`)
     .sort()
     .join(';');
-  return `${materialId}|${plateId}|${kerfCm}|${trimCm}|${enablePooling ? 1 : 0}|${enableRemnants ? 1 : 0}|${partSig}`;
+  return `${cuttingMode}|${materialId}|${plateId}|${kerfCm}|${trimCm}|${enablePooling ? 1 : 0}|${enableRemnants ? 1 : 0}|${partSig}`;
 }
 
 export function commitGeneratedRemnants({

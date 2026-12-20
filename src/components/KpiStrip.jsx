@@ -1,11 +1,19 @@
 import React from 'react';
 import { TrendingDown, Leaf, Sparkles } from 'lucide-react';
-import { DEMO_SCENARIOS } from '../data/presets.js';
+import { DEMO_SCENARIOS, IRREGULAR_DEMO_SCENARIOS } from '../data/presets.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
 
-export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSelectScenario }) {
-  const { baseline, active, savings } = result;
+export default function KpiStrip({
+  result,
+  hasCalculated,
+  cuttingMode = 'guillotine',
+  activeScenarioId,
+  onSelectScenario,
+}) {
+  const { baseline, active, savings, bboxComparison } = result;
+  const isIrregular = cuttingMode === 'irregular';
+  const scenarios = isIrregular ? IRREGULAR_DEMO_SCENARIOS : DEMO_SCENARIOS;
   const scrapWidth = hasCalculated ? Math.max(4, Math.min(100, active.trueScrapPct)) : 0;
   const baseWidth = hasCalculated ? Math.max(4, Math.min(100, baseline.wastePct)) : 0;
 
@@ -17,11 +25,11 @@ export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSe
           {/* Tile 1: Net Savings */}
           <div className="rounded-xl border border-[#2EE6D6]/25 bg-white/[0.06] px-4 py-3 backdrop-blur-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
-              <span>Net Tasarruf</span>
+              <span>{isIrregular ? 'Net Tasarruf (Kıvrımlı)' : 'Net Tasarruf'}</span>
               <Sparkles className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
             </div>
             {hasCalculated ? (
-              <div className="mt-1 flex items-baseline gap-2">
+              <div className="mt-1 flex items-baseline gap-2 whitespace-nowrap">
                 <span className="font-mono-num text-[22px] font-extrabold leading-none text-[#2EE6D6]">
                   {TL_FMT.format(Math.round(savings.netSavedTl))}&nbsp;TL
                 </span>
@@ -37,17 +45,17 @@ export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSe
           {/* Tile 2: Net Scrap Drop with instant visual bar */}
           <div className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
-              <span>Net Hurda</span>
+              <span>{isIrregular ? 'Gerçek Poligon Hurdası' : 'Net Hurda'}</span>
               <TrendingDown className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
             </div>
             {hasCalculated ? (
               <>
-                <div className="mt-1 flex items-baseline gap-2">
+                <div className="mt-1 flex items-baseline gap-2 whitespace-nowrap">
                   <span className="font-mono-num text-[22px] font-extrabold leading-none text-white">
                     %{active.trueScrapPct.toFixed(1)}
                   </span>
                   <span className="font-mono-num text-[11px] text-[#9EC0DF]">
-                    klasik %{baseline.wastePct.toFixed(1)}
+                    {isIrregular ? `kutu %${baseline.wastePct.toFixed(1)}` : `klasik %${baseline.wastePct.toFixed(1)}`}
                   </span>
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -68,10 +76,10 @@ export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSe
             )}
           </div>
 
-          {/* Tile 3: Carbon Saved */}
+          {/* Tile 3: Carbon Saved / Interlocking Count */}
           <div className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 backdrop-blur-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#9EC0DF]">
-              <span>Önlenen Karbon</span>
+              <span>{isIrregular ? 'Kenetlenme & Karbon' : 'Önlenen Karbon'}</span>
               <Leaf className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
             </div>
             {hasCalculated ? (
@@ -80,7 +88,9 @@ export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSe
                   {savings.savedCo2Kg}&nbsp;<span className="text-[13px] font-semibold text-[#C6D8EC]">kg CO₂</span>
                 </span>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#9EC0DF]">
-                  {active.remnantsUsedCount} artık
+                  {isIrregular
+                    ? `${bboxComparison?.interlockedCount || 0} kenetlenme`
+                    : `${active.remnantsUsedCount} artık`}
                 </span>
               </div>
             ) : (
@@ -89,13 +99,13 @@ export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSe
           </div>
         </div>
 
-        {/* 3 balanced sector scenario pills */}
+        {/* Sector scenario pills */}
         <div
           className="flex flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-white/[0.06] p-1"
           role="group"
           aria-label="Hazır demo senaryoları"
         >
-          {DEMO_SCENARIOS.map((sc) => {
+          {scenarios.map((sc) => {
             const isActive = sc.id === activeScenarioId;
             return (
               <button

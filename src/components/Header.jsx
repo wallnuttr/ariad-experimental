@@ -5,6 +5,8 @@ import { BRAND_NAME, MATERIALS } from '../data/presets.js';
 export default function Header({
   view,
   onChangeView,
+  cuttingMode = 'guillotine',
+  onChangeCuttingMode,
   materialId,
   onSelectMaterial,
   health,
@@ -94,6 +96,35 @@ export default function Header({
           </div>
         ) : (
           <div className="flex items-center gap-2">
+            {onChangeCuttingMode && (
+              <div
+                role="group"
+                aria-label="Kesim motoru modu"
+                className="hidden items-center gap-0.5 rounded-lg bg-white/[0.07] p-0.5 ring-1 ring-white/15 sm:inline-flex"
+              >
+                {[
+                  { id: 'guillotine', label: 'Giyotin (Düz)' },
+                  { id: 'irregular', label: 'Kıvrımlı CNC / Lazer' },
+                ].map((m) => {
+                  const active = cuttingMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => onChangeCuttingMode(m.id)}
+                      className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EE6D6] ${
+                        active
+                          ? 'bg-[#00B5AD] text-[#07202D] shadow-xs'
+                          : 'text-[#C6D8EC] hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <label htmlFor="header-material" className="sr-only">
               Malzeme seçimi
             </label>

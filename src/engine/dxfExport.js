@@ -36,7 +36,18 @@ export function generatePlanDxf(activePlan, materialName = 'Malzeme') {
       const py = sh - (p.y + p.placedH) * MM;
       const pw = p.placedW * MM;
       const ph = p.placedH * MM;
-      rect(px, py, pw, ph, '03_PART_CUTS');
+
+      if (Array.isArray(p.polygon) && p.polygon.length >= 3) {
+        // Gerçek düzensiz / kıvrımlı CNC/Lazer çokgen konturu
+        const n = p.polygon.length;
+        for (let i = 0; i < n; i += 1) {
+          const a = p.polygon[i];
+          const b = p.polygon[(i + 1) % n];
+          line(ox + a.x * MM, sh - a.y * MM, ox + b.x * MM, sh - b.y * MM, '03_PART_CUTS');
+        }
+      } else {
+        rect(px, py, pw, ph, '03_PART_CUTS');
+      }
 
       if (p.surfaceGrade === 'internal') {
         text(`${p.qrCodeId || p.uid} (${p.customer})`, px + 15, py + ph / 2, 14, '05_LASER_ETCH_QR_BACKSIDE');

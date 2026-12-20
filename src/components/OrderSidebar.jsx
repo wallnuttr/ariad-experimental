@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { getCustomerColor } from './SheetSvg.jsx';
 import { parseOrderViaAi, transcribeAudioViaAi } from '../services/aiClient.js';
+import { SHAPE_CATALOG } from '../engine/irregularPacking.js';
 
 export default function OrderSidebar({
+  cuttingMode = 'guillotine',
   parts,
   customerNames,
   material,
@@ -57,6 +59,7 @@ export default function OrderSidebar({
     widthCm: 60,
     heightCm: 90,
     qty: 2,
+    shapeType: 'trapezoid',
     grainLock: material.grainLockDefault,
   });
 
@@ -226,6 +229,7 @@ export default function OrderSidebar({
         widthCm: w,
         heightCm: h,
         qty,
+        shapeType: cuttingMode === 'irregular' ? newPart.shapeType || 'trapezoid' : 'rect',
         grainLock: newPart.grainLock,
       },
     ]);
@@ -334,7 +338,14 @@ export default function OrderSidebar({
                             style={{ backgroundColor: color.dot }}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-[12.5px] font-semibold text-[#0F2544]">{part.name}</div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-[12.5px] font-semibold text-[#0F2544]">{part.name}</span>
+                              {cuttingMode === 'irregular' && (
+                                <span className="shrink-0 rounded bg-[#E7F8F7] px-1.5 py-0.5 text-[10px] font-bold text-[#0B7A75]">
+                                  {(SHAPE_CATALOG.find((s) => s.id === (part.shapeType || 'rect')) || SHAPE_CATALOG[5]).shortLabel}
+                                </span>
+                              )}
+                            </div>
                             <div className="truncate text-[11px] text-[#52667D]">{part.customer}</div>
                           </div>
                           <span className="shrink-0 rounded-md bg-[#EDF4FA] px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F2544]">
@@ -375,46 +386,70 @@ export default function OrderSidebar({
                       </div>
 
                       {isExpanded && (
-                        <div className="grid grid-cols-3 gap-1.5 border-t border-[#E6EFF6] bg-[#F7FBFE] px-2.5 py-2">
-                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                            <span className="text-[11px] text-[#52667D]">En</span>
-                            <input
-                              type="number"
-                              name={`w-${part.id}`}
-                              autoComplete="off"
-                              step="0.5"
-                              min="5"
-                              value={part.widthCm}
-                              onChange={(e) => onUpdatePart(part.id, { widthCm: Number(e.target.value) })}
-                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
-                            />
-                          </label>
-                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                            <span className="text-[11px] text-[#52667D]">Boy</span>
-                            <input
-                              type="number"
-                              name={`h-${part.id}`}
-                              autoComplete="off"
-                              step="0.5"
-                              min="5"
-                              value={part.heightCm}
-                              onChange={(e) => onUpdatePart(part.id, { heightCm: Number(e.target.value) })}
-                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
-                            />
-                          </label>
-                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                            <span className="text-[11px] text-[#52667D]">Adet</span>
-                            <input
-                              type="number"
-                              name={`q-${part.id}`}
-                              autoComplete="off"
-                              min="1"
-                              max="100"
-                              value={part.qty}
-                              onChange={(e) => onUpdatePart(part.id, { qty: Math.max(1, Number(e.target.value)) })}
-                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
-                            />
-                          </label>
+                        <div className="space-y-2 border-t border-[#E6EFF6] bg-[#F7FBFE] px-2.5 py-2">
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                              <span className="text-[11px] text-[#52667D]">En</span>
+                              <input
+                                type="number"
+                                name={`w-${part.id}`}
+                                autoComplete="off"
+                                step="0.5"
+                                min="5"
+                                value={part.widthCm}
+                                onChange={(e) => onUpdatePart(part.id, { widthCm: Number(e.target.value) })}
+                                className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                              />
+                            </label>
+                            <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                              <span className="text-[11px] text-[#52667D]">Boy</span>
+                              <input
+                                type="number"
+                                name={`h-${part.id}`}
+                                autoComplete="off"
+                                step="0.5"
+                                min="5"
+                                value={part.heightCm}
+                                onChange={(e) => onUpdatePart(part.id, { heightCm: Number(e.target.value) })}
+                                className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                              />
+                            </label>
+                            <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                              <span className="text-[11px] text-[#52667D]">Adet</span>
+                              <input
+                                type="number"
+                                name={`q-${part.id}`}
+                                autoComplete="off"
+                                min="1"
+                                max="100"
+                                value={part.qty}
+                                onChange={(e) => onUpdatePart(part.id, { qty: Math.max(1, Number(e.target.value)) })}
+                                className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                              />
+                            </label>
+                          </div>
+
+                          {cuttingMode === 'irregular' && (
+                            <div className="grid grid-cols-3 gap-1">
+                              {SHAPE_CATALOG.map((sh) => {
+                                const active = (part.shapeType || 'rect') === sh.id;
+                                return (
+                                  <button
+                                    key={sh.id}
+                                    type="button"
+                                    onClick={() => onUpdatePart(part.id, { shapeType: sh.id })}
+                                    className={`rounded border px-1.5 py-1 text-[10px] font-semibold transition-colors ${
+                                      active
+                                        ? 'border-[#00B5AD] bg-[#0F2544] text-[#2EE6D6]'
+                                        : 'border-[#D8E4EE] bg-white text-[#52667D] hover:border-[#00B5AD]'
+                                    }`}
+                                  >
+                                    {sh.shortLabel}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -444,6 +479,28 @@ export default function OrderSidebar({
 
               {(parts.length === 0 || showManualForm) && (
                 <form onSubmit={handleAddManualPart} className="mt-2 space-y-2">
+                  {cuttingMode === 'irregular' && (
+                    <div className="grid grid-cols-3 gap-1">
+                      {SHAPE_CATALOG.map((sh) => {
+                        const active = newPart.shapeType === sh.id;
+                        return (
+                          <button
+                            key={sh.id}
+                            type="button"
+                            onClick={() => setNewPart({ ...newPart, shapeType: sh.id })}
+                            title={sh.hint}
+                            className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                              active
+                                ? 'border-[#00B5AD] bg-[#0F2544] text-[#2EE6D6]'
+                                : 'border-[#D8E4EE] bg-[#F7FBFE] text-[#52667D] hover:border-[#00B5AD]'
+                            }`}
+                          >
+                            {sh.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
                       type="text"
