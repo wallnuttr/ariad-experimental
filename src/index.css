@@ -48,6 +48,12 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /* Subtle, slim scrollbars for clean desktop/projector recording */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 37, 68, 0.18) transparent;
+  }
 }
 
 .cad-grid {

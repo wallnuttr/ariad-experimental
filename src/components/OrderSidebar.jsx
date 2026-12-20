@@ -237,44 +237,47 @@ export default function OrderSidebar({
   }
 
   return (
-    <aside className="no-print flex w-full flex-col gap-3.5 lg:w-[356px] lg:shrink-0">
-      {/* Main unified rail card */}
-      <div className="rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs">
-        {/* Clean 2-tab switcher */}
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#EDF4FA] p-1 text-[13px] font-semibold">
+    <aside className="no-print flex w-full flex-col gap-3 lg:w-[340px] lg:shrink-0">
+      {/* Main unified rail surface */}
+      <div className="overflow-hidden rounded-xl border border-[#DCE7F0] bg-white shadow-[0_1px_3px_rgba(15,37,68,0.05)]">
+        {/* Clean 2-tab underline switcher */}
+        <div className="grid grid-cols-2 border-b border-[#E8F0F6] px-2 text-[13px] font-semibold">
           <button
             type="button"
             onClick={() => setRailMode('list')}
-            className={`min-h-[38px] rounded-md py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
-              railMode === 'list'
-                ? 'bg-white text-[#0F2544] shadow-2xs ring-1 ring-[#D8E4EE]'
-                : 'text-[#52667D] hover:text-[#0F2544]'
+            className={`relative py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00B5AD] ${
+              railMode === 'list' ? 'text-[#0F2544]' : 'text-[#627992] hover:text-[#0F2544]'
             }`}
           >
-            Kesim Listesi ({totalPieceCount})
+            Kesim Listesi <span className="font-mono-num text-[11.5px] text-[#0B7A75]">({totalPieceCount})</span>
+            {railMode === 'list' && (
+              <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#00B5AD]" />
+            )}
           </button>
           <button
             type="button"
             onClick={() => setRailMode('ai')}
-            className={`min-h-[38px] rounded-md py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
-              railMode === 'ai'
-                ? 'bg-white text-[#0F2544] shadow-2xs ring-1 ring-[#D8E4EE]'
-                : 'text-[#52667D] hover:text-[#0F2544]'
+            className={`relative py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00B5AD] ${
+              railMode === 'ai' ? 'text-[#0F2544]' : 'text-[#627992] hover:text-[#0F2544]'
             }`}
           >
-            AI ile Sipariş Ekle
+            AI Sipariş Ekle
+            {railMode === 'ai' && (
+              <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#00B5AD]" />
+            )}
           </button>
         </div>
 
-        {/* Mode A: Compact Scannable Parts List */}
+        <div className="p-3.5">
+        {/* Mode A: Clean 2-line Scannable Parts List (zero title clipping) */}
         {railMode === 'list' && (
-          <div className="mt-3.5">
-            {/* Primary Workflow Actions always visible at top */}
+          <div>
+            {/* Primary Workflow Actions */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={onLoadDemoParts}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-[#F7FBFE] px-2.5 py-2 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#D4E2EE] bg-[#F8FBFE] px-2.5 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
               >
                 <ListPlus className="h-3.5 w-3.5 text-[#0B7A75]" aria-hidden="true" />
                 <span>Demo Listesi</span>
@@ -284,9 +287,9 @@ export default function OrderSidebar({
                 type="button"
                 disabled={parts.length === 0}
                 onClick={onCalculate}
-                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-bold shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12px] font-bold transition-all disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                   hasPendingChanges || !hasCalculated
-                    ? 'bg-[#00B5AD] text-[#07202D] hover:bg-[#00A29A] focus-visible:ring-[#00B5AD]'
+                    ? 'bg-[#00B5AD] text-[#07202D] shadow-xs hover:bg-[#00A29A] focus-visible:ring-[#00B5AD]'
                     : 'bg-[#0F2544] text-white hover:bg-[#193A68] focus-visible:ring-[#0F2544]'
                 }`}
               >
@@ -296,12 +299,12 @@ export default function OrderSidebar({
             </div>
 
             {parts.length > 0 && (
-              <div className="mt-3 mb-2 flex items-center justify-between text-[11px] font-medium text-[#52667D]">
-                <span>{parts.length} kalem · {totalPieceCount} parça (düzenlemek için satıra tıkla)</span>
+              <div className="mt-3 mb-1.5 flex items-center justify-between text-[11px] font-medium text-[#6B829B]">
+                <span>{parts.length} kalem · {totalPieceCount} parça</span>
                 <button
                   type="button"
                   onClick={onClearParts}
-                  className="font-semibold text-[#52667D] hover:text-[#C0392B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                  className="font-semibold text-[#6B829B] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
                   Temizle
                 </button>
@@ -309,51 +312,58 @@ export default function OrderSidebar({
             )}
 
             {parts.length === 0 ? (
-              <div className="mt-3 rounded-lg border border-dashed border-[#BFD4E4] bg-[#F7FBFE] px-4 py-5 text-center text-[12px] leading-relaxed text-[#52667D]">
-                Henüz parça yok. Yukarıdan <strong>Demo Listesi</strong> yükleyin veya aşağıdan ölçü girin.
+              <div className="mt-3 rounded-lg border border-dashed border-[#C8D9E8] bg-[#F8FBFE] px-4 py-6 text-center text-[12px] leading-relaxed text-[#52667D]">
+                Parça eklemek için <strong>Demo Listesi</strong>&apos;ne basın veya aşağıdan ölçü girin.
               </div>
             ) : (
-              <div className="max-h-[430px] space-y-1.5 overflow-y-auto pr-1">
+              <div className="max-h-[404px] divide-y divide-[#EEF3F8] overflow-y-auto pr-0.5">
                 {parts.map((part) => {
                   const color = getCustomerColor(part.customer, customerNames);
                   const isExpanded = expandedPartId === part.id;
+                  const shapeShort =
+                    cuttingMode === 'irregular'
+                      ? (SHAPE_CATALOG.find((s) => s.id === (part.shapeType || 'rect')) || SHAPE_CATALOG[5]).shortLabel
+                      : null;
                   return (
                     <div
                       key={part.id}
-                      className={`rounded-lg border transition-all ${
-                        isExpanded
-                          ? 'border-[#00B5AD] bg-white shadow-2xs'
-                          : 'border-[#E2ECF4] bg-[#F8FBFE] hover:border-[#BFD4E4] hover:bg-white'
-                      }`}
+                      className={`group transition-colors ${isExpanded ? 'rounded-lg bg-[#F5FAFD]' : 'hover:bg-[#FAFDFE]'}`}
                     >
-                      <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+                      <div className="flex items-start justify-between gap-2 px-1.5 py-2.5">
                         <button
                           type="button"
                           onClick={() => setExpandedPartId(isExpanded ? null : part.id)}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
+                          className="min-w-0 flex-1 text-left focus-visible:outline-none"
                         >
-                          <span
-                            aria-hidden="true"
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: color.dot }}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate text-[12.5px] font-semibold text-[#0F2544]">{part.name}</span>
-                              {cuttingMode === 'irregular' && (
-                                <span className="shrink-0 rounded bg-[#E7F8F7] px-1.5 py-0.5 text-[10px] font-bold text-[#0B7A75]">
-                                  {(SHAPE_CATALOG.find((s) => s.id === (part.shapeType || 'rect')) || SHAPE_CATALOG[5]).shortLabel}
+                          {/* Line 1: Full unobstructed part name */}
+                          <div className="flex items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: color.dot }}
+                            />
+                            <span className="truncate text-[12.5px] font-semibold text-[#0F2544]">
+                              {part.name}
+                            </span>
+                          </div>
+
+                          {/* Line 2: Customer + shape on left, crisp monospace size on right */}
+                          <div className="mt-1 flex items-center justify-between gap-2 pl-4">
+                            <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] text-[#627992]">
+                              <span className="truncate">{part.customer}</span>
+                              {shapeShort && (
+                                <span className="shrink-0 rounded bg-[#E7F8F7] px-1.5 py-0.2 font-medium text-[#0B7A75]">
+                                  {shapeShort}
                                 </span>
                               )}
-                            </div>
-                            <div className="truncate text-[11px] text-[#52667D]">{part.customer}</div>
+                            </span>
+                            <span className="shrink-0 font-mono-num text-[11.5px] font-semibold text-[#0F2544]">
+                              {part.widthCm}×{part.heightCm} · ×{part.qty}
+                            </span>
                           </div>
-                          <span className="shrink-0 rounded-md bg-[#EDF4FA] px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F2544]">
-                            {part.widthCm}×{part.heightCm} · ×{part.qty}
-                          </span>
                         </button>
 
-                        <div className="flex shrink-0 items-center">
+                        <div className="flex shrink-0 items-center gap-0.5 pt-0.5 opacity-60 transition-opacity group-hover:opacity-100">
                           <button
                             type="button"
                             aria-label={
@@ -363,7 +373,7 @@ export default function OrderSidebar({
                             }
                             title={part.grainLock ? 'Desen yönü kilitli' : '90° döndürme serbest'}
                             onClick={() => onUpdatePart(part.id, { grainLock: !part.grainLock })}
-                            className={`rounded-md p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                            className={`rounded p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                               part.grainLock ? 'text-[#0F2544]' : 'text-[#9BB0C4] hover:text-[#0F2544]'
                             }`}
                           >
@@ -378,7 +388,7 @@ export default function OrderSidebar({
                             aria-label={`${part.name} parçasını sil`}
                             title="Parçayı sil"
                             onClick={() => onDeletePart(part.id)}
-                            className="rounded-md p-1 text-[#9BB0C4] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                            className="rounded p-1 text-[#9BB0C4] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -573,7 +583,7 @@ export default function OrderSidebar({
 
         {/* Mode B: Multimodal AI Order Intake */}
         {railMode === 'ai' && (
-          <div className="mt-3.5 space-y-3">
+          <div className="space-y-3">
             <div className="grid grid-cols-3 gap-1 border-b border-[#E6EFF6] pb-2.5 text-[12px] font-semibold">
               {[
                 { id: 'text', label: 'WhatsApp', icon: MessageSquareText },
@@ -697,10 +707,11 @@ export default function OrderSidebar({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Collapsible Machine & Strategy Settings */}
-      <div className="rounded-xl border border-[#D8E4EE] bg-white shadow-2xs">
+      <div className="rounded-xl border border-[#DCE7F0] bg-white shadow-[0_1px_2px_rgba(15,37,68,0.04)]">
         <button
           type="button"
           onClick={() => setShowSettings((s) => !s)}

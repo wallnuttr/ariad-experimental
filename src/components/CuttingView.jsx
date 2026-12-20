@@ -73,58 +73,46 @@ export default function CuttingView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [expandedSheet, expandedPos, visibleSheets, qrPiece]);
 
-  // Calm empty stage until user adds parts and clicks "Kesim Hesapla"
+  // Calm architectural empty stage until user adds parts and clicks "Kesim Hesapla"
   if (!hasCalculated) {
     return (
       <div
         style={{ viewTransitionName: 'cutting-stage' }}
-        className="cad-grid flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-[#D8E4EE] bg-white px-6 py-14 text-center shadow-2xs"
+        className="cad-grid flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-[#DCE7F0] bg-white px-6 py-12 text-center shadow-[0_1px_3px_rgba(15,37,68,0.05)]"
       >
-        <div className="max-w-[48ch]">
-          <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#0F2544] text-[#2EE6D6] shadow-md">
+        <div className="max-w-[44ch]">
+          {/* Subtle CAD blueprint icon */}
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F2544] text-[#2EE6D6] shadow-md">
             {pendingPartCount === 0 ? (
               <ListPlus className="h-6 w-6" aria-hidden="true" />
             ) : (
               <Play className="h-6 w-6" aria-hidden="true" />
             )}
           </div>
-          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[#0F2544]">
+
+          <h2 className="text-[22px] font-extrabold tracking-[-0.025em] text-[#0F2544]">
             {pendingPartCount === 0
               ? isIrregular
-                ? 'Düzensiz şekil parçaları bekleniyor'
-                : 'Kesim planı için parça bekleniyor'
+                ? 'Düzensiz şekil parçalarını ekleyin'
+                : 'Kesim planı için hazır'
               : `${pendingPartCount} parça hesaplamaya hazır`}
           </h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[#52667D]">
             {pendingPartCount === 0
               ? isIrregular
-                ? 'Yamuk, L-köşe, kemerli, U-çentikli veya S-dalga parçaları ekleyin ya da hazır düzensiz şekil senaryosunu tek tıkla yükleyin.'
-                : 'Sol panelden ölçü girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla başlatın.'
+                ? 'Yamuk, kemerli veya S-dalga parçaları tek tıkla yükleyip gerçek çokgen kenetlenmesini görün.'
+                : 'Hazır demo listesini yükleyin ya da sol panelden WhatsApp mesajı, fiş veya ölçü ekleyin.'
               : isIrregular
-                ? 'NFP + BLF + Sürekli Sıkıştırma (ILSQN) motoruyla parçaları iç içe kenetleyin ve klasik kutu yerleşimiyle farkı görün.'
-                : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm tasarruf fırsatını anında hesaplayın.'}
+                ? 'Gerçek çokgen kenetlenmesini ve klasik kutu yerleşimiyle plaka farkını tek tıkla hesaplayın.'
+                : 'Önce raftaki temiz artıkları tüketen, fireyi en aza indiren giyotin yerleşimini anında hesaplayın.'}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#52667D]">
-            <span className={`rounded-full px-3 py-1 ${pendingPartCount === 0 ? 'bg-[#0F2544] text-white' : 'bg-[#E7F8F7] text-[#0B7A75]'}`}>
-              1 · Demo Listesi Ekle
-            </span>
-            <span className="text-[#9FB5C9]">→</span>
-            <span className={`rounded-full px-3 py-1 ${pendingPartCount > 0 ? 'bg-[#00B5AD] text-[#07202D]' : 'bg-[#EDF4FA]'}`}>
-              2 · Kesim Hesabını Yap
-            </span>
-            <span className="text-[#9FB5C9]">→</span>
-            <span className="rounded-full bg-[#EDF4FA] px-3 py-1">
-              3 · {isIrregular ? 'Kutu vs Gerçek Nesting' : '1 cm ile Plaka Kurtar'}
-            </span>
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {pendingPartCount === 0 ? (
               <button
                 type="button"
                 onClick={onLoadDemoParts}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F2544] px-6 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0F2544] px-6 text-[13.5px] font-bold text-white shadow-sm transition-all hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
               >
                 <ListPlus className="h-4 w-4 text-[#2EE6D6]" aria-hidden="true" />
                 <span>Demo Listesi Ekle</span>
@@ -133,7 +121,7 @@ export default function CuttingView({
               <button
                 type="button"
                 onClick={onCalculate}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#00B5AD] px-7 py-2.5 text-[14px] font-extrabold text-[#07202D] shadow-sm transition-colors hover:bg-[#00A29A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#00B5AD] px-7 text-[14px] font-extrabold text-[#07202D] shadow-sm transition-all hover:bg-[#00A29A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 <span>Kesim Hesabını Yap</span>
@@ -146,61 +134,59 @@ export default function CuttingView({
   }
 
   return (
-    <div key={calculationVersion} style={{ viewTransitionName: 'cutting-stage' }} className="space-y-4">
-      {/* Layer 1A: Irregular CNC/Laser Polygon Interlocking Advantage Banner */}
+    <div key={calculationVersion} style={{ viewTransitionName: 'cutting-stage' }} className="space-y-3">
+      {/* Layer 1A: Crisp single-line Irregular Interlocking Advantage Strip */}
       {isIrregular && bboxComparison && (
         <div
           style={{ animationDelay: '40ms' }}
-          className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#B4E6E2] border-l-4 border-l-[#00B5AD] bg-gradient-to-r from-[#E7F8F7] via-[#F4FCFB] to-white px-5 py-3.5 shadow-xs sm:flex-row sm:items-center"
+          className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B4E6E2] bg-[#EAF9F8] px-4 py-2.5"
         >
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F2544] text-[#2EE6D6]">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="text-[13.5px] leading-snug text-[#0F2544]">
-              <strong className="font-bold text-[#0B7A75]">Düzensiz Şekil Yerleştirme (NFP + BLF + Sıkıştırma): </strong>
-              <strong className="font-mono-num">{bboxComparison.interlockedCount} parça</strong> birbirinin eğimli kenarına veya iç oyuğuna sıfır çakışmayla kenetlendi.
+          <div className="flex min-w-0 items-center gap-2.5 text-[13px] text-[#0F2544]">
+            <Sparkles className="h-4 w-4 shrink-0 text-[#0B7A75]" aria-hidden="true" />
+            <p className="leading-snug">
+              <strong className="font-mono-num font-bold text-[#0B7A75]">{bboxComparison.interlockedCount} parça</strong>{' '}
+              birbirine kenetlendi
               {bboxComparison.savedPlatesVsBbox > 0 ? (
                 <>
-                  {' '}Klasik dikdörtgen kutu (bounding-box) yerleşimi <strong className="font-mono-num">{bboxComparison.pooledBboxPlates} plaka</strong> isterken, gerçek çokgen yerleşimi <strong className="font-mono-num text-[#0B7A75]">{active.newPlatesCount} plaka</strong> ile{' '}
-                  <strong className="font-mono-num text-[#0B7A75]">+{TL_FMT.format(bboxComparison.savedTlVsBbox)}&nbsp;TL</strong> ekstra tasarruf sağladı.
+                  {' '}· kutu yerleşimine ({bboxComparison.pooledBboxPlates} plaka) göre{' '}
+                  <strong className="font-mono-num text-[#0B7A75]">
+                    +{TL_FMT.format(bboxComparison.savedTlVsBbox)}&nbsp;TL ({bboxComparison.savedPlatesVsBbox} plaka)
+                  </strong>{' '}
+                  ekstra tasarruf.
                 </>
               ) : (
-                <> Gerçek çokgen konturları ve tam kerf mesafesi doğrulandı; DXF çıktısı gerçek eğri konturlarıyla hazır.</>
+                <> · gerçek çokgen konturları ve kerf mesafesi doğrulandı.</>
               )}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowBoundingBoxes((v) => !v)}
-            className={`min-h-[38px] shrink-0 rounded-lg border px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+            className={`h-8 shrink-0 rounded-lg px-3 text-[12px] font-bold transition-colors ${
               showBoundingBoxes
-                ? 'border-[#E06D1F] bg-[#E06D1F] text-white'
-                : 'border-[#0F2544] bg-[#0F2544] text-[#2EE6D6] hover:bg-[#193A68]'
+                ? 'bg-[#E06D1F] text-white'
+                : 'bg-[#0F2544] text-[#2EE6D6] hover:bg-[#193A68]'
             }`}
           >
-            {showBoundingBoxes ? 'Kutu Sınırını Gizle' : 'Kutu vs Gerçek Göster'}
+            {showBoundingBoxes ? 'Kutu Sınırını Gizle' : 'Kutu vs Gerçek'}
           </button>
         </div>
       )}
 
-      {/* Layer 1B: High-impact executive 2 cm opportunity strip (Guillotine mode) */}
+      {/* Layer 1B: Crisp single-line 2 cm Design Opportunity Strip (Guillotine mode) */}
       {!isIrregular && designOpportunity && (
         <div
           style={{ animationDelay: '40ms' }}
-          className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#F2C9A8] border-l-4 border-l-[#E06D1F] bg-gradient-to-r from-[#FFF7EE] via-[#FFFBF7] to-white px-5 py-3.5 shadow-xs sm:flex-row sm:items-center"
+          className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F2C9A8] bg-[#FFF8F1] px-4 py-2.5"
         >
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E06D1F]/12 text-[#C85A14]">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="text-[14px] leading-snug text-[#0F2544]">
+          <div className="flex min-w-0 items-center gap-2.5 text-[13px] text-[#0F2544]">
+            <Sparkles className="h-4 w-4 shrink-0 text-[#C85A14]" aria-hidden="true" />
+            <p className="leading-snug">
               <strong className="font-bold text-[#C85A14]">Tasarım fırsatı: </strong>
               {designOpportunity.type === 'dimension' ? (
                 <>
-                  {designOpportunity.partName} ({designOpportunity.customer}){' '}
-                  {designOpportunity.axisLabel.toLowerCase()} ölçüsü{' '}
-                  <span className="rounded bg-[#0F2544]/6 px-1.5 py-0.5 font-mono-num font-bold">
+                  {designOpportunity.partName} {designOpportunity.axisLabel.toLowerCase()} ölçüsü{' '}
+                  <span className="rounded bg-[#0F2544]/8 px-1.5 py-0.5 font-mono-num font-bold">
                     {designOpportunity.oldValueCm} → {designOpportunity.newValueCm}&nbsp;cm
                   </span>{' '}
                   esnetilirse <strong className="font-mono-num">{designOpportunity.platesSaved} plaka</strong> (
@@ -225,7 +211,7 @@ export default function CuttingView({
           <button
             type="button"
             onClick={() => onApplyOpportunity(designOpportunity)}
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#E06D1F] px-4 py-2 text-[13px] font-bold text-white shadow-xs transition-colors hover:bg-[#C45A14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06D1F] focus-visible:ring-offset-2"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[#E06D1F] px-3.5 text-[12px] font-bold text-white transition-colors hover:bg-[#C45A14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06D1F] focus-visible:ring-offset-1"
           >
             <span>Ölçüyü Uygula</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -236,22 +222,21 @@ export default function CuttingView({
       {active.unplaced.length > 0 && (
         <div
           role="alert"
-          className="glide-in flex items-center gap-2.5 rounded-xl border border-[#F2B8B5] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#8C1D18]"
+          className="glide-in flex items-center gap-2.5 rounded-xl border border-[#F2B8B5] bg-[#FEF2F2] px-4 py-2.5 text-[12.5px] font-medium text-[#8C1D18]"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {active.unplaced.length} parça mevcut plaka ebadına ({plate.widthCm}×{plate.heightCm} cm) sığmadı.
-            Maliyet &amp; Teklif sekmesinden daha büyük plaka seçin.
           </span>
         </div>
       )}
 
-      {/* Layer 2: Single slim toolbar */}
+      {/* Layer 2: Lightweight inline filter & action toolbar (no outer card box) */}
       <div
-        style={{ animationDelay: '130ms' }}
-        className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8E4EE] bg-white px-4 py-2.5 shadow-2xs"
+        style={{ animationDelay: '110ms' }}
+        className="glide-in flex flex-wrap items-center justify-between gap-2 py-0.5"
       >
-        <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#3E5269]">
+        <div className="flex flex-wrap items-center gap-1 text-[12px] text-[#3E5269]">
           {customerNames.map((cust) => {
             const c = getCustomerColor(cust, customerNames);
             const selected = highlightedCustomer === cust;
@@ -260,14 +245,14 @@ export default function CuttingView({
                 key={cust}
                 type="button"
                 onClick={() => setHighlightedCustomer(selected ? null : cust)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
-                  selected ? 'bg-[#0F2544] text-white' : 'hover:bg-[#EDF4FA]'
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                  selected ? 'bg-[#0F2544] text-white' : 'bg-white text-[#3E5269] ring-1 ring-[#DCE7F0] hover:ring-[#00B5AD]'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-xs border"
-                  style={{ backgroundColor: c.fill, borderColor: c.stroke }}
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: c.dot }}
                 />
                 <span className="font-semibold">{cust}</span>
               </button>
@@ -275,8 +260,8 @@ export default function CuttingView({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center rounded-lg bg-[#EDF4FA] p-0.5 text-[12px]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center rounded-lg bg-[#E9F1F8] p-0.5 text-[11.5px]">
             {[
               { id: 'all', label: `Tümü (${active.sheets.length})` },
               { id: 'new', label: `Yeni (${active.newPlatesCount})` },
@@ -298,7 +283,7 @@ export default function CuttingView({
           <button
             type="button"
             onClick={() => downloadDxf(`ariad-${material.id}-plan.dxf`, generatePlanDxf(active, material.name))}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:text-[#0B7A75] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D4E2EE] bg-white px-2.5 text-[11.5px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:text-[#0B7A75] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>DXF</span>
@@ -309,7 +294,7 @@ export default function CuttingView({
               type="button"
               disabled={remnantsAlreadySaved}
               onClick={onSaveGeneratedRemnants}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[11.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                 remnantsAlreadySaved
                   ? 'border border-[#B4E6E2] bg-[#E7F8F7] text-[#0B7A75] opacity-85'
                   : 'border border-[#00B5AD]/45 bg-[#E7F8F7] text-[#0B7A75] hover:bg-[#D4F2F0]'
@@ -323,7 +308,7 @@ export default function CuttingView({
               ) : (
                 <>
                   <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{active.generatedRemnants.length} Artığı Rafa Kaydet</span>
+                  <span>{active.generatedRemnants.length} Artığı Kaydet</span>
                 </>
               )}
             </button>
@@ -334,32 +319,41 @@ export default function CuttingView({
       {remnantsSavedNotice && (
         <div
           aria-live="polite"
-          className="rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] px-4 py-2.5 text-[13px] font-medium text-[#0B7A75]"
+          className="rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] px-3.5 py-2 text-[12.5px] font-medium text-[#0B7A75]"
         >
           {remnantsSavedNotice}
         </div>
       )}
 
-      {/* Layer 3: Compact 4-column no-scroll plate grid; click any card to zoom */}
+      {/* Layer 3: Compact 4-column above-the-fold plate grid; click any card to zoom */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {visibleSheets.map((sheet, idx) => {
-          const cardDelayMs = 200 + Math.min(idx * 105, 840);
+          const cardDelayMs = 175 + Math.min(idx * 100, 800);
           const shortTitle = sheet.isRemnant
             ? sheet.remnantId || `Raf #${sheet.index + 1}`
             : `Plaka #${sheet.index + 1}`;
+          const utilPct = Math.min(100, Math.max(4, sheet.utilizationPct));
           return (
             <article
               key={`${sheet.index}-${sheet.label}`}
               style={{ animationDelay: `${cardDelayMs}ms` }}
-              className="glide-in group overflow-hidden rounded-xl border border-[#D8E4EE] bg-white shadow-2xs transition-all hover:border-[#00B5AD] hover:shadow-md"
+              className="glide-in group relative overflow-hidden rounded-xl border border-[#DCE7F0] bg-white shadow-[0_1px_3px_rgba(15,37,68,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#00B5AD] hover:shadow-[0_10px_24px_rgba(15,37,68,0.09)]"
             >
+              {/* Razor-thin top utilization hairline */}
+              <div className="h-[2.5px] w-full bg-[#EDF3F8]" aria-hidden="true">
+                <div
+                  className={`h-full ${sheet.isRemnant ? 'bg-[#00B5AD]' : 'bg-[#0F2544]'}`}
+                  style={{ width: `${utilPct}%` }}
+                />
+              </div>
+
               <button
                 type="button"
                 onClick={() => setExpandedSheetIndex(sheet.index)}
                 aria-label={`${sheet.label} büyüt`}
                 className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00B5AD]"
               >
-                <div className="flex items-center justify-between gap-1.5 border-b border-[#E6EFF6] bg-[#F8FBFE] px-3 py-2">
+                <div className="flex items-center justify-between gap-1.5 px-3 pb-1.5 pt-2.5">
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span
                       className={`shrink-0 rounded px-1.5 py-0.5 font-mono-num text-[9px] font-bold uppercase tracking-wide ${
@@ -368,7 +362,7 @@ export default function CuttingView({
                           : 'bg-[#0F2544] text-[#2EE6D6]'
                       }`}
                     >
-                      {sheet.isRemnant ? 'RAF' : 'PLAKA'}
+                      {sheet.isRemnant ? 'RAF' : 'YENİ'}
                     </span>
                     <h3 className="truncate text-[12px] font-bold text-[#0F2544]" title={sheet.label}>
                       {shortTitle}
@@ -380,25 +374,25 @@ export default function CuttingView({
                       %{sheet.utilizationPct}
                     </span>
                     <Maximize2
-                      className="h-3.5 w-3.5 text-[#7890A8] transition-colors group-hover:text-[#00B5AD]"
+                      className="h-3 w-3 text-[#8FA5BA] transition-colors group-hover:text-[#00B5AD]"
                       aria-hidden="true"
                     />
                   </div>
                 </div>
 
-                <div className="p-2.5">
+                <div className="px-2.5 pb-2.5">
                   <SheetSvg
                     sheet={sheet}
                     customerNames={customerNames}
                     highlightedCustomer={highlightedCustomer}
                     showBoundingBoxes={showBoundingBoxes}
-                    maxHeightPx={152}
+                    maxHeightPx={142}
                     animatePieces
-                    pieceDelayBaseMs={cardDelayMs + 130}
+                    pieceDelayBaseMs={cardDelayMs + 120}
                     compact
                   />
 
-                  <div className="mt-2 flex items-center justify-between gap-1 text-[11px] text-[#52667D]">
+                  <div className="mt-1.5 flex items-center justify-between gap-1 px-0.5 text-[11px] text-[#627992]">
                     <span className="truncate">
                       <strong className="font-mono-num text-[#0F2544]">{sheet.placed.length}</strong> parça ·{' '}
                       <span className="font-mono-num">
@@ -410,8 +404,8 @@ export default function CuttingView({
                         +{sheet.cleanRemnants.length} artık
                       </span>
                     ) : (
-                      <span className="shrink-0 font-semibold text-[#1D6FD6] group-hover:text-[#0B7A75]">
-                        Büyüt →
+                      <span className="shrink-0 font-semibold text-[#1D6FD6] opacity-80 group-hover:opacity-100">
+                        İncele →
                       </span>
                     )}
                   </div>

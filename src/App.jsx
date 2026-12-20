@@ -504,7 +504,7 @@ export default function App() {
               onSelectScenario={handleSelectScenario}
             />
 
-            <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+            <main className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-4 sm:px-6 lg:flex-row">
               <OrderSidebar
                 cuttingMode={cuttingMode}
                 parts={parts}
@@ -529,40 +529,47 @@ export default function App() {
                 hasPendingChanges={hasPendingChanges}
               />
 
-              <section className="min-w-0 flex-1 space-y-5">
-                <nav
-                  aria-label="Çalışma alanı sekmeleri"
-                  className="no-print inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#D8E4EE] bg-white p-1.5 shadow-2xs"
-                >
-                  {TABS.map((tab) => {
-                    const Icon = tab.icon;
-                    const active = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
-                          active
-                            ? 'bg-[#0F2544] text-white shadow-xs'
-                            : 'text-[#4A6078] hover:bg-[#F1F6FA] hover:text-[#0F2544]'
-                        }`}
-                      >
-                        <Icon className={`h-4 w-4 ${active ? 'text-[#2EE6D6]' : ''}`} aria-hidden="true" />
-                        <span>{tab.label}</span>
-                        {tab.id === 'remnants' && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 font-mono-num text-[11px] ${
-                              active ? 'bg-white/15 text-[#2EE6D6]' : 'bg-[#E7F8F7] text-[#0B7A75]'
-                            }`}
-                          >
-                            {remnants.filter((r) => r.materialId === materialId).length}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </nav>
+              <section className="min-w-0 flex-1 space-y-3.5">
+                <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE7F0]">
+                  <nav aria-label="Çalışma alanı sekmeleri" className="flex flex-wrap items-center gap-5">
+                    {TABS.map((tab) => {
+                      const Icon = tab.icon;
+                      const active = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`relative inline-flex items-center gap-1.5 pb-2.5 pt-1 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                            active ? 'text-[#0F2544]' : 'text-[#627992] hover:text-[#0F2544]'
+                          }`}
+                        >
+                          <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#00B5AD]' : ''}`} aria-hidden="true" />
+                          <span>{tab.label}</span>
+                          {tab.id === 'remnants' && (
+                            <span
+                              className={`rounded-full px-1.5 py-0.5 font-mono-num text-[10.5px] font-semibold ${
+                                active ? 'bg-[#0F2544] text-[#2EE6D6]' : 'bg-[#E7F0F7] text-[#52667D]'
+                              }`}
+                            >
+                              {remnants.filter((r) => r.materialId === materialId).length}
+                            </span>
+                          )}
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-[#00B5AD]"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+
+                  <span className="hidden pb-2 font-mono-num text-[11.5px] font-medium text-[#6B829B] xl:inline">
+                    {material.name} · {plate.widthCm}×{plate.heightCm} cm
+                  </span>
+                </div>
 
                 {activeTab === 'cutting' && (
                   <CuttingView

@@ -36,8 +36,8 @@ export default function SheetSvg({
     <div
       className={
         compact
-          ? 'cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-1.5'
-          : 'cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-3'
+          ? 'cad-grid relative overflow-hidden rounded-lg border border-[#E5EEF5] p-1.5'
+          : 'cad-grid relative overflow-hidden rounded-lg border border-[#DCE7F0] p-3'
       }
     >
       <svg
