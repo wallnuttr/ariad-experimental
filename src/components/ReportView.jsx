@@ -103,17 +103,24 @@ export default function ReportView({ result, parts }) {
       {/* Printable 1-Page Executive Sheet */}
       <div className="print-break-inside-avoid rounded-xl border border-[#D8E4EE] bg-white p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8E4EE] pb-4">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-widest text-[#0B7A75]">
-              {BRAND_NAME} · Hammadde Verimlilik &amp; Teklif Raporu
+          <div className="flex items-start gap-3">
+            <img
+              src="/ariad-logo.png"
+              alt="Ariad logosu"
+              className="mt-0.5 h-10 w-10 shrink-0 rounded-lg border border-[#D8E4EE] bg-white p-0.5 object-contain"
+            />
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-widest text-[#0B7A75]">
+                {BRAND_NAME} · Hammadde Verimlilik &amp; Teklif Raporu
+              </div>
+              <h2 className="mt-1 text-[20px] font-bold tracking-tight text-[#0F2544]">
+                {material.name} — {plate.label}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-[#52667D]">
+                {material.category} · {material.finish} · Tarih:{' '}
+                {new Intl.DateTimeFormat('tr-TR').format(new Date())}
+              </p>
             </div>
-            <h2 className="mt-1 text-[20px] font-bold tracking-tight text-[#0F2544]">
-              {material.name} — {plate.label}
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[#52667D]">
-              {material.category} · {material.finish} · Tarih:{' '}
-              {new Intl.DateTimeFormat('tr-TR').format(new Date())}
-            </p>
           </div>
 
           <div className="text-right">
