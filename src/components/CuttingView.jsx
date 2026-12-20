@@ -132,7 +132,10 @@ export default function CuttingView({
       )}
 
       {/* Layer 2: Single slim toolbar */}
-      <div className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E1DB] bg-white px-4 py-2.5">
+      <div
+        style={{ animationDelay: '90ms' }}
+        className="glide-in flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E1DB] bg-white px-4 py-2.5"
+      >
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#4A4C52]">
           {customerNames.map((cust) => {
             const c = getCustomerColor(cust, customerNames);
@@ -224,66 +227,71 @@ export default function CuttingView({
 
       {/* Layer 3: Spacious SVG cutting grid with staggered glide-in */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        {visibleSheets.map((sheet, idx) => (
-          <article
-            key={`${sheet.index}-${sheet.label}`}
-            style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
-            className="glide-in rounded-lg border border-[#E2E1DB] bg-white p-5"
-          >
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-[14px] font-semibold text-[#141517]">
-                {sheet.label}
-                {sheet.isRemnant && (
-                  <span className="ml-2 font-mono-num text-[12px] font-medium text-[#1E6B4C]">0 TL</span>
-                )}
-              </h3>
+        {visibleSheets.map((sheet, idx) => {
+          const cardDelayMs = 150 + Math.min(idx * 115, 690);
+          return (
+            <article
+              key={`${sheet.index}-${sheet.label}`}
+              style={{ animationDelay: `${cardDelayMs}ms` }}
+              className="glide-in rounded-lg border border-[#E2E1DB] bg-white p-5"
+            >
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-[14px] font-semibold text-[#141517]">
+                  {sheet.label}
+                  {sheet.isRemnant && (
+                    <span className="ml-2 font-mono-num text-[12px] font-medium text-[#1E6B4C]">0 TL</span>
+                  )}
+                </h3>
 
-              <div className="flex items-center gap-3 text-[12px]">
-                <span className="font-mono-num text-[#5E6066]">
-                  Doluluk <strong className="text-[#141517]">%{sheet.utilizationPct}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onOpenOperatorForSheet(sheet.index)}
-                  className="font-medium text-[#B8501A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
-                >
-                  Kesim sırası ({sheet.cutSteps.length})
-                </button>
+                <div className="flex items-center gap-3 text-[12px]">
+                  <span className="font-mono-num text-[#5E6066]">
+                    Doluluk <strong className="text-[#141517]">%{sheet.utilizationPct}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenOperatorForSheet(sheet.index)}
+                    className="font-medium text-[#B8501A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  >
+                    Kesim sırası ({sheet.cutSteps.length})
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <SheetSvg
-              sheet={sheet}
-              customerNames={customerNames}
-              highlightedCustomer={highlightedCustomer}
-              onSelectPiece={(p, s) =>
-                setQrPiece({
-                  title: 'Parça QR Etiketi',
-                  code: p.qrCodeId || p.uid,
-                  dimensions: `${p.placedW} × ${p.placedH} cm`,
-                  subtitle: `${p.name} · ${p.customer}`,
-                  meta: `${s.label}`,
-                  payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}` },
-                })
-              }
-              maxHeightPx={340}
-            />
+              <SheetSvg
+                sheet={sheet}
+                customerNames={customerNames}
+                highlightedCustomer={highlightedCustomer}
+                animatePieces
+                pieceDelayBaseMs={cardDelayMs + 140}
+                onSelectPiece={(p, s) =>
+                  setQrPiece({
+                    title: 'Parça QR Etiketi',
+                    code: p.qrCodeId || p.uid,
+                    dimensions: `${p.placedW} × ${p.placedH} cm`,
+                    subtitle: `${p.name} · ${p.customer}`,
+                    meta: `${s.label}`,
+                    payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}` },
+                  })
+                }
+                maxHeightPx={340}
+              />
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5E6066]">
-              <span>
-                <strong className="font-mono-num text-[#141517]">{sheet.placed.length}</strong> parça
-              </span>
-              <span>
-                Temiz artık:{' '}
-                <strong className="font-mono-num text-[#1E6B4C]">
-                  {sheet.cleanRemnants.length > 0
-                    ? `${sheet.cleanRemnants.map((r) => `${r.w}×${r.h}`).join(', ')} cm`
-                    : 'Yok'}
-                </strong>
-              </span>
-            </div>
-          </article>
-        ))}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#5E6066]">
+                <span>
+                  <strong className="font-mono-num text-[#141517]">{sheet.placed.length}</strong> parça
+                </span>
+                <span>
+                  Temiz artık:{' '}
+                  <strong className="font-mono-num text-[#1E6B4C]">
+                    {sheet.cleanRemnants.length > 0
+                      ? `${sheet.cleanRemnants.map((r) => `${r.w}×${r.h}`).join(', ')} cm`
+                      : 'Yok'}
+                  </strong>
+                </span>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <QrModal item={qrPiece} onClose={() => setQrPiece(null)} />

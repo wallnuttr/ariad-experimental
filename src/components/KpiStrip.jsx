@@ -3,14 +3,17 @@ import { DEMO_SCENARIOS } from '../data/presets.js';
 
 const TL_FMT = new Intl.NumberFormat('tr-TR');
 
-export default function KpiStrip({ result, hasCalculated, activeScenarioId, onSelectScenario }) {
+export default function KpiStrip({ result, hasCalculated, calculationVersion, activeScenarioId, onSelectScenario }) {
   const { baseline, active, savings } = result;
 
   return (
     <section className="no-print border-b border-[#E5E4DE] bg-white">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3.5 sm:px-6">
         {/* Strictly 3 spacious, high-signal metrics */}
-        <div className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+        <div
+          key={hasCalculated ? `kpi-${calculationVersion}` : 'kpi-empty'}
+          className={`flex flex-wrap items-baseline gap-x-8 gap-y-2 ${hasCalculated ? 'kpi-reveal' : ''}`}
+        >
           <div>
             <span className="text-[12px] text-[#5E6066]">Net tasarruf </span>
             {hasCalculated ? (

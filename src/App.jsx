@@ -394,6 +394,7 @@ export default function App() {
             <KpiStrip
               result={result}
               hasCalculated={hasCalculated}
+              calculationVersion={calculationVersion}
               activeScenarioId={activeScenarioId}
               onSelectScenario={handleSelectScenario}
             />

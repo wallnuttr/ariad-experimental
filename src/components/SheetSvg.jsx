@@ -14,6 +14,8 @@ export default function SheetSvg({
   showAllSteps = false,
   highlightedCustomer = null,
   onSelectPiece = null,
+  animatePieces = false,
+  pieceDelayBaseMs = 0,
   maxHeightPx = 360,
 }) {
   const pad = 16;
@@ -109,7 +111,7 @@ export default function SheetSvg({
           })}
 
           {/* Placed customer pieces */}
-          {sheet.placed.map((p) => {
+          {sheet.placed.map((p, pIdx) => {
             const color = getCustomerColor(p.customer, customerNames);
             const showLabel = p.placedW >= 22 && p.placedH >= 14;
             const showSub = p.placedW >= 28 && p.placedH >= 22;
@@ -120,12 +122,23 @@ export default function SheetSvg({
             const fontSize = Math.min(6.8, Math.max(3.4, Math.min(maxByWidth, maxByHeight)));
 
             const dimmed = highlightedCustomer && p.customer !== highlightedCustomer;
+            const groupClasses = [
+              onSelectPiece ? 'cursor-pointer' : '',
+              animatePieces ? 'piece-snap' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            const groupStyle = animatePieces
+              ? { animationDelay: `${pieceDelayBaseMs + Math.min(pIdx * 55, 440)}ms` }
+              : undefined;
+
             return (
               <g
                 key={p.uid}
                 opacity={dimmed ? 0.25 : 1}
                 onClick={onSelectPiece ? () => onSelectPiece(p, sheet) : undefined}
-                className={onSelectPiece ? 'cursor-pointer' : undefined}
+                className={groupClasses || undefined}
+                style={groupStyle}
               >
                 <title>{`${p.name} (${p.customer}) · ${p.placedW}×${p.placedH} cm · ${p.qrCodeId || p.uid}`}</title>
                 <rect
