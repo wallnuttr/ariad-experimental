@@ -39,15 +39,13 @@ export default function Header({
             translate="no"
           >
             <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2EE6D6]/35 bg-[#122D52] shadow-inner transition-colors group-hover:border-[#2EE6D6]"
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-0.5 shadow-sm ring-1 ring-[#2EE6D6]/40 transition-transform group-hover:scale-105 group-hover:ring-[#2EE6D6]"
             >
-              <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none">
-                <rect x="3" y="3" width="18" height="18" rx="2.5" stroke="#2EE6D6" strokeWidth="1.8" />
-                <line x1="12" y1="3" x2="12" y2="21" stroke="#2EE6D6" strokeWidth="1.6" />
-                <line x1="12" y1="13" x2="21" y2="13" stroke="#E06D1F" strokeWidth="1.8" />
-                <rect x="5" y="5" width="5" height="14" rx="0.8" fill="#2EE6D6" fillOpacity="0.28" />
-              </svg>
+              <img
+                src="/ariad-logo.png"
+                alt="Ariad logosu"
+                className="h-full w-full object-contain"
+              />
             </span>
             <span>{BRAND_NAME}</span>
           </button>
