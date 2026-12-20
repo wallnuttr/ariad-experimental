@@ -16,15 +16,16 @@ export default function SheetSvg({
   onSelectPiece = null,
   animatePieces = false,
   pieceDelayBaseMs = 0,
+  compact = false,
   maxHeightPx = 360,
 }) {
-  const pad = 16;
+  const pad = compact ? 10 : 16;
   const viewW = sheet.widthCm + pad * 2;
   const viewH = sheet.heightCm + pad * 2;
-  const patternId = `scrap-hatch-${sheet.index}-${sheet.isRemnant ? 'r' : 'n'}`;
+  const patternId = `scrap-hatch-${sheet.index}-${sheet.isRemnant ? 'r' : 'n'}-${compact ? 'c' : 'f'}`;
 
   return (
-    <div className="cad-grid relative overflow-hidden rounded-lg border border-[#E5E5E0] p-3">
+    <div className={`cad-grid relative overflow-hidden rounded-md border border-[#E5E5E0] ${compact ? 'p-1.5' : 'p-3'}`}>
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
         className="mx-auto block w-full"
@@ -228,27 +229,31 @@ export default function SheetSvg({
           )}
 
           {/* Outer dimension ticks */}
-          <text
-            x={sheet.widthCm / 2}
-            y={-5}
-            textAnchor="middle"
-            fill="#5E6066"
-            fontSize={7}
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {sheet.widthCm} cm
-          </text>
-          <text
-            x={-6}
-            y={sheet.heightCm / 2}
-            textAnchor="middle"
-            fill="#5E6066"
-            fontSize={7}
-            fontFamily="JetBrains Mono, monospace"
-            transform={`rotate(-90, -6, ${sheet.heightCm / 2})`}
-          >
-            {sheet.heightCm} cm
-          </text>
+          {!compact && (
+            <>
+              <text
+                x={sheet.widthCm / 2}
+                y={-5}
+                textAnchor="middle"
+                fill="#5E6066"
+                fontSize={7}
+                fontFamily="JetBrains Mono, monospace"
+              >
+                {sheet.widthCm} cm
+              </text>
+              <text
+                x={-6}
+                y={sheet.heightCm / 2}
+                textAnchor="middle"
+                fill="#5E6066"
+                fontSize={7}
+                fontFamily="JetBrains Mono, monospace"
+                transform={`rotate(-90, -6, ${sheet.heightCm / 2})`}
+              >
+                {sheet.heightCm} cm
+              </text>
+            </>
+          )}
         </g>
       </svg>
     </div>
