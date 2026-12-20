@@ -1,9 +1,16 @@
 import React from 'react';
-import { CUSTOMER_PALETTE } from '../data/presets.js';
+
+const UI_CUSTOMER_PALETTE = [
+  { fill: '#DCEEFF', stroke: '#1D6FD6', text: '#0F2E5C', badgeBg: '#DCEEFF', dot: '#1D6FD6' },
+  { fill: '#DDF6F4', stroke: '#0B7A75', text: '#074845', badgeBg: '#DDF6F4', dot: '#00B5AD' },
+  { fill: '#EAE9FC', stroke: '#5551B8', text: '#2B286E', badgeBg: '#EAE9FC', dot: '#5551B8' },
+  { fill: '#FFF1E2', stroke: '#C8671E', text: '#6D340B', badgeBg: '#FFF1E2', dot: '#E06D1F' },
+  { fill: '#F7E7F1', stroke: '#9E3E7B', text: '#571A41', badgeBg: '#F7E7F1', dot: '#9E3E7B' },
+];
 
 export function getCustomerColor(customer, customerNames) {
   const idx = Math.max(0, customerNames.indexOf(customer));
-  return CUSTOMER_PALETTE[idx % CUSTOMER_PALETTE.length];
+  return UI_CUSTOMER_PALETTE[idx % UI_CUSTOMER_PALETTE.length];
 }
 
 export default function SheetSvg({
@@ -22,7 +29,7 @@ export default function SheetSvg({
   const patternId = `scrap-hatch-${sheet.index}-${sheet.isRemnant ? 'r' : 'n'}`;
 
   return (
-    <div className="cad-grid relative overflow-hidden rounded-lg border border-[#E5E5E0] p-3">
+    <div className="cad-grid relative overflow-hidden rounded-lg border border-[#D8E4EE] p-3">
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
         className="mx-auto block w-full"
@@ -38,7 +45,7 @@ export default function SheetSvg({
             patternTransform="rotate(45 0 0)"
             patternUnits="userSpaceOnUse"
           >
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#C9C9C2" strokeWidth="1" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#C5D5E4" strokeWidth="1" />
           </pattern>
         </defs>
 
@@ -51,8 +58,8 @@ export default function SheetSvg({
             width={sheet.widthCm}
             height={sheet.heightCm}
             fill={`url(#${patternId})`}
-            stroke={sheet.isRemnant ? '#1E6B4C' : '#141517'}
-            strokeWidth={sheet.isRemnant ? 1.8 : 1.3}
+            stroke={sheet.isRemnant ? '#00B5AD' : '#0F2544'}
+            strokeWidth={sheet.isRemnant ? 1.9 : 1.4}
           />
 
           {/* Edge trim inner boundary (for brand-new sheets) */}
@@ -63,13 +70,13 @@ export default function SheetSvg({
               width={sheet.widthCm - 2 * sheet.trimCm}
               height={sheet.heightCm - 2 * sheet.trimCm}
               fill="none"
-              stroke="#B5B5AE"
+              stroke="#9FB5C9"
               strokeWidth={0.5}
               strokeDasharray="2 2"
             />
           )}
 
-          {/* Clean reusable remnants (highlighted in crisp muted green dashed outline) */}
+          {/* Clean reusable remnants (highlighted in crisp turquoise dashed outline) */}
           {sheet.cleanRemnants.map((rem, idx) => {
             const remText = `ARTIK ${rem.w}×${rem.h}`;
             const remFontSize = Math.min(
@@ -84,10 +91,10 @@ export default function SheetSvg({
                   y={rem.y}
                   width={rem.w}
                   height={rem.h}
-                  fill="#ECF6F1"
-                  fillOpacity={0.92}
-                  stroke="#1E6B4C"
-                  strokeWidth={0.9}
+                  fill="#E7F8F7"
+                  fillOpacity={0.94}
+                  stroke="#00B5AD"
+                  strokeWidth={1.0}
                   strokeDasharray="3 2"
                 />
                 {rem.w >= 26 && rem.h >= 16 && (
@@ -96,7 +103,7 @@ export default function SheetSvg({
                     y={rem.y + rem.h / 2}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="#1E6B4C"
+                    fill="#0B7A75"
                     fontSize={remFontSize}
                     fontFamily="JetBrains Mono, monospace"
                     fontWeight="600"
@@ -190,7 +197,7 @@ export default function SheetSvg({
               y1={step.y1}
               x2={step.x2}
               y2={step.y2}
-              stroke="#141517"
+              stroke="#0F2544"
               strokeOpacity={0.5}
               strokeWidth={1.1}
               strokeDasharray="2 2"
@@ -205,12 +212,12 @@ export default function SheetSvg({
                 y1={activeCutStep.y1}
                 x2={activeCutStep.x2}
                 y2={activeCutStep.y2}
-                stroke="#C2571A"
+                stroke="#E06D1F"
                 strokeWidth={2.4}
                 className="cut-line-active"
               />
-              <circle cx={activeCutStep.x1} cy={activeCutStep.y1} r={2.6} fill="#C2571A" />
-              <circle cx={activeCutStep.x2} cy={activeCutStep.y2} r={2.6} fill="#C2571A" />
+              <circle cx={activeCutStep.x1} cy={activeCutStep.y1} r={2.6} fill="#E06D1F" />
+              <circle cx={activeCutStep.x2} cy={activeCutStep.y2} r={2.6} fill="#E06D1F" />
             </g>
           )}
 
@@ -219,7 +226,7 @@ export default function SheetSvg({
             x={sheet.widthCm / 2}
             y={-5}
             textAnchor="middle"
-            fill="#5E6066"
+            fill="#52667D"
             fontSize={7}
             fontFamily="JetBrains Mono, monospace"
           >
@@ -229,7 +236,7 @@ export default function SheetSvg({
             x={-6}
             y={sheet.heightCm / 2}
             textAnchor="middle"
-            fill="#5E6066"
+            fill="#52667D"
             fontSize={7}
             fontFamily="JetBrains Mono, monospace"
             transform={`rotate(-90, -6, ${sheet.heightCm / 2})`}

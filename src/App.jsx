@@ -361,7 +361,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#141517]">
+    <div className="min-h-screen bg-[#F4F8FB] text-[#0F2544]">
       <Header
         view={view}
         onChangeView={(nextView) => {
@@ -425,7 +425,7 @@ export default function App() {
               <section className="min-w-0 flex-1 space-y-5">
                 <nav
                   aria-label="Çalışma alanı sekmeleri"
-                  className="no-print flex flex-wrap items-center gap-1 border-b border-[#E2E1DB] pb-2.5"
+                  className="no-print flex flex-wrap items-center gap-1.5 border-b border-[#D8E4EE] pb-3"
                 >
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -435,17 +435,21 @@ export default function App() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                        className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                           active
-                            ? 'bg-[#141517] text-white'
-                            : 'text-[#4A4C52] hover:bg-white hover:text-[#141517]'
+                            ? 'bg-[#0F2544] text-white shadow-xs'
+                            : 'text-[#4A6078] hover:bg-white hover:text-[#0F2544] hover:ring-1 hover:ring-[#D8E4EE]'
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Icon className={`h-4 w-4 ${active ? 'text-[#2EE6D6]' : ''}`} aria-hidden="true" />
                         <span>{tab.label}</span>
                         {tab.id === 'remnants' && (
-                          <span className="font-mono-num text-[11px] opacity-75">
-                            ({remnants.filter((r) => r.materialId === materialId).length})
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 font-mono-num text-[11px] ${
+                              active ? 'bg-white/15 text-[#2EE6D6]' : 'bg-[#E7F8F7] text-[#0B7A75]'
+                            }`}
+                          >
+                            {remnants.filter((r) => r.materialId === materialId).length}
                           </span>
                         )}
                       </button>
@@ -494,7 +498,7 @@ export default function App() {
 
                 {activeTab === 'business' && (
                   <div className="space-y-4">
-                    <div className="no-print inline-flex rounded-md bg-white p-1 ring-1 ring-[#E2E1DB]">
+                    <div className="no-print inline-flex rounded-lg bg-white p-1 shadow-2xs ring-1 ring-[#D8E4EE]">
                       {[
                         { id: 'purchasing', label: 'Satın Alma & Müşteri Payı' },
                         { id: 'report', label: 'Teklif, Karbon & PDF' },
@@ -503,10 +507,10 @@ export default function App() {
                           key={sub.id}
                           type="button"
                           onClick={() => setBusinessSubTab(sub.id)}
-                          className={`rounded px-3 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                          className={`rounded-md px-3.5 py-2 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                             businessSubTab === sub.id
-                              ? 'bg-[#141517] text-white'
-                              : 'text-[#5E6066] hover:text-[#141517]'
+                              ? 'bg-[#0F2544] text-white'
+                              : 'text-[#52667D] hover:text-[#0F2544]'
                           }`}
                         >
                           {sub.label}
@@ -515,7 +519,7 @@ export default function App() {
                     </div>
 
                     {!hasCalculated ? (
-                      <div className="rounded-lg border border-dashed border-[#D8D7D0] bg-white p-10 text-center text-[13px] text-[#5E6066]">
+                      <div className="rounded-xl border border-dashed border-[#BFD4E4] bg-white p-10 text-center text-[13px] text-[#52667D]">
                         Maliyet, plaka yarışı ve PDF teklif raporu kesim hesabı yapıldıktan sonra burada oluşur.
                       </div>
                     ) : businessSubTab === 'purchasing' ? (

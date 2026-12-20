@@ -2,14 +2,24 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ariad-bg: #F4F8FB;
+    --ariad-surface: #FFFFFF;
+    --ariad-border: #D8E4EE;
+    --ariad-navy: #0F2544;
+    --ariad-navy-hover: #193A68;
+    --ariad-teal: #00B5AD;
+    --ariad-teal-text: #0B7A75;
+    --ariad-teal-soft: #E7F8F7;
+    --ariad-blue: #1D6FD6;
+    --ariad-amber: #E06D1F;
   }
 
   html {
-    background-color: #F7F6F2;
-    color: #141517;
-    -webkit-tap-highlight-color: rgba(20, 21, 23, 0.08);
+    background-color: var(--ariad-bg);
+    color: var(--ariad-navy);
+    -webkit-tap-highlight-color: rgba(0, 181, 173, 0.12);
   }
 
   @media (pointer: fine) {
@@ -20,8 +30,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F7F6F2;
-    color: #141517;
+    background-color: var(--ariad-bg);
+    color: var(--ariad-navy);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -41,11 +51,18 @@
 }
 
 .cad-grid {
-  background-color: #FBFAF7;
+  background-color: #F7FBFE;
   background-image:
-    linear-gradient(to right, rgba(20, 21, 23, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 21, 23, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 37, 68, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 37, 68, 0.045) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+.hero-navy-mesh {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(0, 181, 173, 0.24), transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(29, 111, 214, 0.22), transparent 46%),
+    linear-gradient(135deg, #0B1D36 0%, #0F2544 52%, #13355E 100%);
 }
 
 @keyframes cutPulse {

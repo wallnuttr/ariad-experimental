@@ -44,8 +44,8 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
 
   if (!sheet) {
     return (
-      <div className="rounded-lg border border-[#E5E5E0] bg-white p-8 text-center text-[13px] text-[#6B6D73]">
-        Kesim planında görüntülenecek plaka yok.
+      <div className="rounded-xl border border-dashed border-[#BFD4E4] bg-white p-10 text-center text-[13px] text-[#52667D]">
+        Kesim planında görüntülenecek plaka yok. Önce sol panelden parça ekleyip kesim hesabını başlatın.
       </div>
     );
   }
@@ -84,17 +84,17 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
   return (
     <div className="space-y-4">
       {/* Sheet selector + Share bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E5E0] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {sheets.map((s, idx) => (
             <button
               key={`${s.index}-${s.label}`}
               type="button"
               onClick={() => onSelectSheetIndex(idx)}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              className={`min-h-[36px] rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
                 idx === safeIndex
-                  ? 'bg-[#141517] text-white'
-                  : 'border border-[#E5E5E0] bg-[#FAF9F6] text-[#3F4147] hover:bg-[#EFEFEA]'
+                  ? 'bg-[#0F2544] text-white shadow-2xs'
+                  : 'border border-[#D8E4EE] bg-[#F7FBFE] text-[#3E5269] hover:border-[#00B5AD] hover:text-[#0F2544]'
               }`}
             >
               {s.isRemnant ? s.remnantId : `Plaka #${idx + 1}`}
@@ -106,7 +106,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
           <button
             type="button"
             onClick={() => downloadDxf(`ariad-plaka-${safeIndex + 1}.dxf`, generatePlanDxf({ sheets: [sheet] }, material.name))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141517] hover:bg-[#F6F6F3]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] hover:border-[#00B5AD] hover:text-[#0B7A75]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>DXF İndir</span>
@@ -115,7 +115,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
           <button
             type="button"
             onClick={handleCopyWhatsApp}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141517] hover:bg-[#F6F6F3]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] hover:border-[#00B5AD] hover:text-[#0B7A75]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>WhatsApp Planını Kopyala</span>
@@ -124,7 +124,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
       </div>
 
       {copiedMsg && (
-        <div className="rounded-md border border-[#1E6B4C]/30 bg-[#ECF6F1] px-3.5 py-2 text-[12px] text-[#1E6B4C]">
+        <div className="rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] px-3.5 py-2 text-[12px] font-medium text-[#0B7A75]">
           {copiedMsg}
         </div>
       )}
@@ -132,15 +132,15 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
       {/* Main Operator Cockpit */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left: Live Animated SVG */}
-        <div className="space-y-3 rounded-lg border border-[#E5E5E0] bg-white p-4 xl:col-span-7">
+        <div className="space-y-3 rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs xl:col-span-7">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-[14px] font-semibold text-[#141517]">{sheet.label}</h3>
-              <p className="text-[11px] text-[#6B6D73]">
-                Kırmızı hat aktif giyotin kesim bıçağını gösterir — tüm kesimler uçtan uca düzdür.
+              <h3 className="text-[14px] font-bold text-[#0F2544]">{sheet.label}</h3>
+              <p className="text-[11px] text-[#52667D]">
+                Turuncu hat aktif giyotin kesim bıçağını gösterir — tüm kesimler uçtan uca düzdür.
               </p>
             </div>
-            <span className="font-mono-num text-[12px] font-semibold text-[#C2571A]">
+            <span className="rounded-full bg-[#FFF6EE] px-2.5 py-1 font-mono-num text-[12px] font-bold text-[#C85A14]">
               Adım {steps.length > 0 ? stepIdx + 1 : 0} / {steps.length}
             </span>
           </div>
@@ -153,8 +153,8 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
             maxHeightPx={460}
           />
 
-          {/* Step Transport Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFEFEA] pt-3">
+          {/* Step Transport Controls (large, tablet-friendly buttons) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6EFF6] pt-3">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -163,7 +163,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
                   setPlaying(false);
                   setStepIdx((p) => Math.max(0, p - 1));
                 }}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E0] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#141517] disabled:opacity-40"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] hover:border-[#00B5AD] disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Önceki</span>
@@ -176,9 +176,9 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
                   if (stepIdx >= steps.length - 1) setStepIdx(0);
                   setPlaying((p) => !p);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#2A2C30] disabled:opacity-40"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#0F2544] px-4 py-1.5 text-[12px] font-bold text-white hover:bg-[#193A68] disabled:opacity-40"
               >
-                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                {playing ? <Pause className="h-3.5 w-3.5 text-[#2EE6D6]" /> : <Play className="h-3.5 w-3.5 text-[#2EE6D6]" />}
                 <span>{playing ? 'Duraklat' : 'Adımları Oynat'}</span>
               </button>
 
@@ -189,7 +189,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
                   setPlaying(false);
                   setStepIdx((p) => Math.min(steps.length - 1, p + 1));
                 }}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E0] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#141517] disabled:opacity-40"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#C8D9E8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] hover:border-[#00B5AD] disabled:opacity-40"
               >
                 <span>Sonraki</span>
                 <ChevronRight className="h-4 w-4" />
@@ -200,7 +200,7 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
               type="button"
               disabled={!currentStep || speaking}
               onClick={handleSpeak}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#C2571A]/40 bg-[#FDF6F0] px-3 py-1.5 text-[12px] font-medium text-[#C2571A] hover:bg-[#FAECE0] disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] px-3.5 py-1.5 text-[12px] font-semibold text-[#0B7A75] hover:bg-[#D4F2F0] disabled:opacity-50"
             >
               <Volume2 className="h-3.5 w-3.5" />
               <span>{speaking ? 'Okunuyor…' : 'Sesli Oku (TTS)'}</span>
@@ -211,31 +211,31 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
         {/* Right: Active Step Card & Checklist */}
         <div className="flex flex-col gap-3 xl:col-span-5">
           {currentStep && (
-            <div className="rounded-lg border border-[#C2571A]/35 bg-[#FDF6F0] p-4">
-              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#C2571A]">
+            <div className="rounded-xl border border-[#F2C9A8] bg-[#FFF6EE] p-4 shadow-2xs">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#C85A14]">
                 <Scissors className="h-3.5 w-3.5" />
                 <span>
                   Aktif Kesim · #{currentStep.localStepNo} ({currentStep.orientation === 'H' ? 'YATAY' : 'DİKEY'})
                 </span>
               </div>
-              <p className="mt-2 text-[14px] font-medium leading-snug text-[#141517]">
+              <p className="mt-2 text-[14px] font-semibold leading-snug text-[#0F2544]">
                 {currentStep.instructionTr}
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2 font-mono-num text-[11px]">
-                <div className="rounded bg-white px-2.5 py-1.5">
-                  <span className="text-[#6B6D73]">Kesim Ölçüsü: </span>
-                  <strong className="text-[#141517]">{currentStep.cutFromOriginCm} cm</strong>
+                <div className="rounded-lg border border-[#F2C9A8]/60 bg-white px-2.5 py-2">
+                  <span className="text-[#52667D]">Kesim Ölçüsü: </span>
+                  <strong className="text-[#0F2544]">{currentStep.cutFromOriginCm} cm</strong>
                 </div>
-                <div className="rounded bg-white px-2.5 py-1.5">
-                  <span className="text-[#6B6D73]">Kesim Boyu: </span>
-                  <strong className="text-[#141517]">{currentStep.spanCm} cm</strong>
+                <div className="rounded-lg border border-[#F2C9A8]/60 bg-white px-2.5 py-2">
+                  <span className="text-[#52667D]">Kesim Boyu: </span>
+                  <strong className="text-[#0F2544]">{currentStep.spanCm} cm</strong>
                 </div>
               </div>
             </div>
           )}
 
-          <div className="flex-1 rounded-lg border border-[#E5E5E0] bg-white p-4">
-            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#141517]">
+          <div className="flex-1 rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs">
+            <h4 className="text-[12px] font-bold uppercase tracking-wider text-[#0F2544]">
               Kesim Sırası Listesi ({steps.length} Adım)
             </h4>
             <div className="mt-2.5 max-h-[360px] space-y-1.5 overflow-y-auto pr-1">
@@ -250,21 +250,21 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
                       setPlaying(false);
                       setStepIdx(idx);
                     }}
-                    className={`flex w-full items-start gap-2.5 rounded-md border p-2.5 text-left text-[12px] transition-colors ${
+                    className={`flex w-full items-start gap-2.5 rounded-lg border p-2.5 text-left text-[12px] transition-colors ${
                       isCurrent
-                        ? 'border-[#C2571A] bg-[#FDF6F0]'
+                        ? 'border-[#E06D1F] bg-[#FFF6EE] text-[#0F2544]'
                         : isDone
-                          ? 'border-[#ECECE7] bg-[#FAF9F6] text-[#6B6D73]'
-                          : 'border-[#ECECE7] bg-white hover:bg-[#FAF9F6]'
+                          ? 'border-[#E6EFF6] bg-[#F7FBFE] text-[#6B8199]'
+                          : 'border-[#E6EFF6] bg-white text-[#0F2544] hover:border-[#BFD4E4] hover:bg-[#F7FBFE]'
                     }`}
                   >
                     <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono-num text-[10px] font-semibold ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-mono-num text-[10px] font-bold ${
                         isCurrent
-                          ? 'bg-[#C2571A] text-white'
+                          ? 'bg-[#E06D1F] text-white'
                           : isDone
-                            ? 'bg-[#ECF6F1] text-[#1E6B4C]'
-                            : 'bg-[#F3F3EF] text-[#5E6066]'
+                            ? 'bg-[#E7F8F7] text-[#0B7A75]'
+                            : 'bg-[#EDF4FA] text-[#52667D]'
                       }`}
                     >
                       {isDone ? <Check className="h-3 w-3" /> : s.localStepNo}

@@ -231,16 +231,18 @@ export default function OrderSidebar({
   }
 
   return (
-    <aside className="no-print flex w-full flex-col gap-3 lg:w-[348px] lg:shrink-0">
+    <aside className="no-print flex w-full flex-col gap-3.5 lg:w-[356px] lg:shrink-0">
       {/* Main unified rail card */}
-      <div className="rounded-lg border border-[#E2E1DB] bg-white p-4">
+      <div className="rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs">
         {/* Clean 2-tab switcher */}
-        <div className="grid grid-cols-2 gap-1 rounded-md bg-[#F3F2EE] p-1 text-[13px] font-medium">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#EDF4FA] p-1 text-[13px] font-semibold">
           <button
             type="button"
             onClick={() => setRailMode('list')}
-            className={`rounded py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
-              railMode === 'list' ? 'bg-white text-[#141517] shadow-2xs' : 'text-[#5E6066] hover:text-[#141517]'
+            className={`min-h-[38px] rounded-md py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+              railMode === 'list'
+                ? 'bg-white text-[#0F2544] shadow-2xs ring-1 ring-[#D8E4EE]'
+                : 'text-[#52667D] hover:text-[#0F2544]'
             }`}
           >
             Kesim Listesi ({totalPieceCount})
@@ -248,8 +250,10 @@ export default function OrderSidebar({
           <button
             type="button"
             onClick={() => setRailMode('ai')}
-            className={`rounded py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
-              railMode === 'ai' ? 'bg-white text-[#141517] shadow-2xs' : 'text-[#5E6066] hover:text-[#141517]'
+            className={`min-h-[38px] rounded-md py-1.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+              railMode === 'ai'
+                ? 'bg-white text-[#0F2544] shadow-2xs ring-1 ring-[#D8E4EE]'
+                : 'text-[#52667D] hover:text-[#0F2544]'
             }`}
           >
             AI ile Sipariş Ekle
@@ -260,12 +264,12 @@ export default function OrderSidebar({
         {railMode === 'list' && (
           <div className="mt-3.5">
             {parts.length > 0 && (
-              <div className="mb-2 flex items-center justify-between text-[12px] text-[#5E6066]">
-                <span>{parts.length} kalem · {totalPieceCount} parça</span>
+              <div className="mb-2 flex items-center justify-between text-[12px] text-[#52667D]">
+                <span className="font-medium">{parts.length} kalem · {totalPieceCount} parça</span>
                 <button
                   type="button"
                   onClick={onClearParts}
-                  className="text-[#5E6066] underline-offset-2 hover:text-[#A33622] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="font-medium text-[#52667D] underline-offset-2 hover:text-[#C0392B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
                   Listeyi temizle
                 </button>
@@ -273,7 +277,7 @@ export default function OrderSidebar({
             )}
 
             {parts.length === 0 ? (
-              <div className="rounded-md border border-dashed border-[#D8D7D0] bg-[#FAF9F6] px-4 py-6 text-center text-[13px] text-[#5E6066]">
+              <div className="rounded-lg border border-dashed border-[#BFD4E4] bg-[#F7FBFE] px-4 py-6 text-center text-[13px] leading-relaxed text-[#52667D]">
                 Henüz parça eklenmedi. Aşağıdan elle ekleyin veya hazır demo listesini yükleyin.
               </div>
             ) : (
@@ -283,7 +287,7 @@ export default function OrderSidebar({
                   return (
                     <div
                       key={part.id}
-                      className="rounded-md border border-[#ECEBE6] bg-[#FAF9F6] p-2.5"
+                      className="rounded-lg border border-[#E0EAF2] bg-[#F7FBFE] p-2.5 transition-colors hover:border-[#BFD4E4]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
@@ -293,8 +297,8 @@ export default function OrderSidebar({
                             style={{ backgroundColor: color.dot }}
                           />
                           <div className="min-w-0">
-                            <div className="truncate text-[13px] font-medium text-[#141517]">{part.name}</div>
-                            <div className="truncate text-[11px] text-[#5E6066]">{part.customer}</div>
+                            <div className="truncate text-[13px] font-semibold text-[#0F2544]">{part.name}</div>
+                            <div className="truncate text-[11px] text-[#52667D]">{part.customer}</div>
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-0.5">
@@ -307,8 +311,8 @@ export default function OrderSidebar({
                             }
                             title={part.grainLock ? 'Desen yönü kilitli' : '90° döndürme serbest'}
                             onClick={() => onUpdatePart(part.id, { grainLock: !part.grainLock })}
-                            className={`rounded p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
-                              part.grainLock ? 'text-[#141517]' : 'text-[#9A9CA3] hover:text-[#141517]'
+                            className={`rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                              part.grainLock ? 'text-[#0F2544]' : 'text-[#8EA2B8] hover:text-[#0F2544]'
                             }`}
                           >
                             {part.grainLock ? (
@@ -322,7 +326,7 @@ export default function OrderSidebar({
                             aria-label={`${part.name} parçasını sil`}
                             title="Parçayı sil"
                             onClick={() => onDeletePart(part.id)}
-                            className="rounded p-1.5 text-[#86888F] transition-colors hover:text-[#A33622] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                            className="rounded-md p-1.5 text-[#8EA2B8] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -330,8 +334,8 @@ export default function OrderSidebar({
                       </div>
 
                       <div className="mt-2 grid grid-cols-3 gap-1.5">
-                        <label className="flex items-center gap-1 rounded border border-[#E2E1DB] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#141517]">
-                          <span className="text-[11px] text-[#6B6D73]">En</span>
+                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                          <span className="text-[11px] text-[#52667D]">En</span>
                           <input
                             type="number"
                             name={`w-${part.id}`}
@@ -340,11 +344,11 @@ export default function OrderSidebar({
                             min="5"
                             value={part.widthCm}
                             onChange={(e) => onUpdatePart(part.id, { widthCm: Number(e.target.value) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] text-[#141517] focus:outline-none"
+                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center gap-1 rounded border border-[#E2E1DB] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#141517]">
-                          <span className="text-[11px] text-[#6B6D73]">Boy</span>
+                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                          <span className="text-[11px] text-[#52667D]">Boy</span>
                           <input
                             type="number"
                             name={`h-${part.id}`}
@@ -353,11 +357,11 @@ export default function OrderSidebar({
                             min="5"
                             value={part.heightCm}
                             onChange={(e) => onUpdatePart(part.id, { heightCm: Number(e.target.value) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] text-[#141517] focus:outline-none"
+                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
                           />
                         </label>
-                        <label className="flex items-center gap-1 rounded border border-[#E2E1DB] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#141517]">
-                          <span className="text-[11px] text-[#6B6D73]">Adet</span>
+                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                          <span className="text-[11px] text-[#52667D]">Adet</span>
                           <input
                             type="number"
                             name={`q-${part.id}`}
@@ -366,7 +370,7 @@ export default function OrderSidebar({
                             max="100"
                             value={part.qty}
                             onChange={(e) => onUpdatePart(part.id, { qty: Math.max(1, Number(e.target.value)) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] text-[#141517] focus:outline-none"
+                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
                           />
                         </label>
                       </div>
@@ -376,34 +380,34 @@ export default function OrderSidebar({
               </div>
             )}
 
-            {/* Primary Workflow Actions: Demo List + Calculate Cut Plan (placed right above manual add form) */}
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#EFEFEA] pt-3">
+            {/* Primary Workflow Actions: Demo List + Calculate Cut Plan */}
+            <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-[#E6EFF6] pt-3.5">
               <button
                 type="button"
                 onClick={onLoadDemoParts}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D8D7D0] bg-white px-2.5 py-2 text-[12px] font-medium text-[#141517] transition-colors hover:border-[#141517] hover:bg-[#FAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-2.5 py-2 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
               >
-                <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Demo Listesi Ekle</span>
+                <ListPlus className="h-3.5 w-3.5 text-[#0B7A75]" aria-hidden="true" />
+                <span>Demo Listesi</span>
               </button>
 
               <button
                 type="button"
                 disabled={parts.length === 0}
                 onClick={onCalculate}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-2 text-[12px] font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-bold shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
                   hasPendingChanges || !hasCalculated
-                    ? 'bg-[#B8501A] hover:bg-[#9C4214] focus-visible:ring-[#B8501A]'
-                    : 'bg-[#141517] hover:bg-[#2A2C30] focus-visible:ring-[#141517]'
+                    ? 'bg-[#00B5AD] text-[#07202D] hover:bg-[#00A29A] focus-visible:ring-[#00B5AD]'
+                    : 'bg-[#0F2544] text-white hover:bg-[#193A68] focus-visible:ring-[#0F2544]'
                 }`}
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{hasCalculated && hasPendingChanges ? 'Yeniden Hesapla' : 'Kesim Hesabını Yap'}</span>
+                <span>{hasCalculated && hasPendingChanges ? 'Yeniden Hesapla' : 'Kesim Hesapla'}</span>
               </button>
             </div>
 
             {/* Quick manual add */}
-            <form onSubmit={handleAddManualPart} className="mt-3 space-y-2 border-t border-[#EFEFEA] pt-3">
+            <form onSubmit={handleAddManualPart} className="mt-3 space-y-2 border-t border-[#E6EFF6] pt-3">
               <div className="grid grid-cols-2 gap-1.5">
                 <input
                   type="text"
@@ -413,7 +417,7 @@ export default function OrderSidebar({
                   placeholder="Müşteri adı…"
                   value={newPart.customer}
                   onChange={(e) => setNewPart({ ...newPart, customer: e.target.value })}
-                  className="rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2.5 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
                 <input
                   type="text"
@@ -423,7 +427,7 @@ export default function OrderSidebar({
                   placeholder="Parça adı (Raf)…"
                   value={newPart.name}
                   onChange={(e) => setNewPart({ ...newPart, name: e.target.value })}
-                  className="rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2.5 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -436,7 +440,7 @@ export default function OrderSidebar({
                   placeholder="En…"
                   value={newPart.widthCm}
                   onChange={(e) => setNewPart({ ...newPart, widthCm: Number(e.target.value) })}
-                  className="rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2 py-1.5 font-mono-num text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
                 <input
                   type="number"
@@ -447,7 +451,7 @@ export default function OrderSidebar({
                   placeholder="Boy…"
                   value={newPart.heightCm}
                   onChange={(e) => setNewPart({ ...newPart, heightCm: Number(e.target.value) })}
-                  className="rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2 py-1.5 font-mono-num text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
                 <input
                   type="number"
@@ -458,13 +462,13 @@ export default function OrderSidebar({
                   placeholder="Adet…"
                   value={newPart.qty}
                   onChange={(e) => setNewPart({ ...newPart, qty: Number(e.target.value) })}
-                  className="rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2 py-1.5 font-mono-num text-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1 rounded bg-[#141517] px-2 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-[#2A2C30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="inline-flex items-center justify-center gap-1 rounded-md bg-[#0F2544] px-2 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Plus className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
                   <span>Ekle</span>
                 </button>
               </div>
@@ -475,7 +479,7 @@ export default function OrderSidebar({
         {/* Mode B: Multimodal AI Order Intake */}
         {railMode === 'ai' && (
           <div className="mt-3.5 space-y-3">
-            <div className="grid grid-cols-3 gap-1 border-b border-[#EFEFEA] pb-2 text-[12px] font-medium">
+            <div className="grid grid-cols-3 gap-1 border-b border-[#E6EFF6] pb-2.5 text-[12px] font-semibold">
               {[
                 { id: 'text', label: 'WhatsApp', icon: MessageSquareText },
                 { id: 'photo', label: 'Fiş Foto', icon: Camera },
@@ -488,11 +492,11 @@ export default function OrderSidebar({
                     key={tab.id}
                     type="button"
                     onClick={() => setAiTab(tab.id)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
-                      active ? 'bg-[#141517] text-white' : 'text-[#5E6066] hover:bg-[#F3F2EE] hover:text-[#141517]'
+                    className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                      active ? 'bg-[#0F2544] text-white' : 'text-[#52667D] hover:bg-[#EDF4FA] hover:text-[#0F2544]'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#2EE6D6]' : ''}`} aria-hidden="true" />
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -501,7 +505,7 @@ export default function OrderSidebar({
 
             {aiTab === 'text' && (
               <div className="space-y-2.5">
-                <label htmlFor="wa-order-input" className="block text-[12px] text-[#4A4C52]">
+                <label htmlFor="wa-order-input" className="block text-[12px] text-[#3E5269]">
                   Sipariş mesajını yapıştırın — ölçüler otomatik çıkarılır.
                 </label>
                 <textarea
@@ -511,13 +515,13 @@ export default function OrderSidebar({
                   value={waText}
                   onChange={(e) => setWaText(e.target.value)}
                   placeholder="Örn: Ahmet Bey için 4 tane 70x180 yan dikme, 6 adet 48x62 raf…"
-                  className="w-full rounded-md border border-[#E2E1DB] bg-[#FAF9F6] p-2.5 text-[13px] text-[#141517] placeholder:text-[#86888F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="w-full rounded-lg border border-[#D8E4EE] bg-[#F7FBFE] p-2.5 text-[13px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setWaText(sampleWhatsapp)}
-                    className="text-[12px] text-[#5E6066] underline-offset-2 hover:text-[#141517] hover:underline"
+                    className="text-[12px] font-medium text-[#0B7A75] underline-offset-2 hover:underline"
                   >
                     Örnek mesaj
                   </button>
@@ -525,9 +529,9 @@ export default function OrderSidebar({
                     type="button"
                     disabled={aiBusy || !waText.trim()}
                     onClick={handleParseText}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#2A2C30] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#0F2544] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#193A68] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                   >
-                    {aiBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                    {aiBusy && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2EE6D6]" aria-hidden="true" />}
                     <span>{aiBusy ? 'Çözümleniyor…' : 'Listeye Aktar'}</span>
                   </button>
                 </div>
@@ -548,17 +552,17 @@ export default function OrderSidebar({
                   type="button"
                   disabled={aiBusy}
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-[#CFCFC7] bg-[#FAF9F6] px-4 py-7 text-center transition-colors hover:border-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#BFD4E4] bg-[#F7FBFE] px-4 py-7 text-center transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
                   {aiBusy ? (
-                    <Loader2 className="h-5 w-5 animate-spin text-[#B8501A]" aria-hidden="true" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#00B5AD]" aria-hidden="true" />
                   ) : (
-                    <Camera className="h-5 w-5 text-[#5E6066]" aria-hidden="true" />
+                    <Camera className="h-5 w-5 text-[#0B7A75]" aria-hidden="true" />
                   )}
-                  <span className="text-[13px] font-medium text-[#141517]">
+                  <span className="text-[13px] font-semibold text-[#0F2544]">
                     {aiBusy ? 'Fiş okunuyor…' : 'El yazısı fiş veya eskiz seç'}
                   </span>
-                  <span className="text-[12px] text-[#5E6066]">JPG veya PNG yükleyebilirsiniz</span>
+                  <span className="text-[12px] text-[#52667D]">JPG veya PNG yükleyebilirsiniz</span>
                 </button>
               </div>
             )}
@@ -569,20 +573,20 @@ export default function OrderSidebar({
                   type="button"
                   disabled={aiBusy}
                   onClick={handleToggleVoice}
-                  className={`flex w-full items-center justify-center gap-2 rounded-md px-3 py-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517] ${
+                  className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg px-3 py-3.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                     recording
-                      ? 'bg-[#B8501A] text-white'
-                      : 'border border-[#D8D7D0] bg-[#FAF9F6] text-[#141517] hover:border-[#141517]'
+                      ? 'bg-[#E06D1F] text-white'
+                      : 'border border-[#C8D9E8] bg-[#F7FBFE] text-[#0F2544] hover:border-[#00B5AD]'
                   }`}
                 >
                   {recording ? (
                     <MicOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Mic className="h-4 w-4" aria-hidden="true" />
+                    <Mic className="h-4 w-4 text-[#0B7A75]" aria-hidden="true" />
                   )}
                   <span>{recording ? 'Kaydı Durdur ve Ekle' : 'Türkçe Sesli Sipariş Söyle'}</span>
                 </button>
-                <p className="text-[12px] text-[#5E6066]">
+                <p className="text-[12px] text-[#52667D]">
                   Örnek: “Kaya Mobilya için 3 adet 60’a 140 kapak ve 4 adet 45’e 70 raf ekle.”
                 </p>
               </div>
@@ -591,7 +595,7 @@ export default function OrderSidebar({
             {aiMessage && (
               <div
                 aria-live="polite"
-                className="rounded-md border border-[#E2E1DB] bg-[#FAF9F6] px-3 py-2 text-[12px] text-[#141517]"
+                className="rounded-lg border border-[#B4E6E2] bg-[#E7F8F7] px-3 py-2 text-[12px] font-medium text-[#0B7A75]"
               >
                 {aiMessage}
               </div>
@@ -600,48 +604,48 @@ export default function OrderSidebar({
         )}
       </div>
 
-      {/* Collapsible Machine & Strategy Settings — zero clutter until opened */}
-      <div className="rounded-lg border border-[#E2E1DB] bg-white">
+      {/* Collapsible Machine & Strategy Settings */}
+      <div className="rounded-xl border border-[#D8E4EE] bg-white shadow-2xs">
         <button
           type="button"
           onClick={() => setShowSettings((s) => !s)}
           aria-expanded={showSettings}
-          className="flex w-full items-center justify-between px-4 py-3 text-[13px] font-medium text-[#141517] transition-colors hover:bg-[#FAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141517]"
+          className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-3 text-[13px] font-semibold text-[#0F2544] transition-colors hover:bg-[#F7FBFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00B5AD]"
         >
           <span className="inline-flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-[#5E6066]" aria-hidden="true" />
-            <span>Tezgah & Strateji Ayarları</span>
+            <SlidersHorizontal className="h-4 w-4 text-[#0B7A75]" aria-hidden="true" />
+            <span>Tezgah &amp; Strateji Ayarları</span>
           </span>
           <ChevronDown
             aria-hidden="true"
-            className={`h-4 w-4 text-[#5E6066] transition-transform ${showSettings ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 text-[#52667D] transition-transform ${showSettings ? 'rotate-180' : ''}`}
           />
         </button>
 
         {showSettings && (
-          <div className="space-y-3 border-t border-[#EFEFEA] p-4">
+          <div className="space-y-3 border-t border-[#E6EFF6] p-4">
             <label className="flex cursor-pointer items-center justify-between gap-2 text-[13px]">
-              <span className="text-[#141517]">Çoklu müşteri havuzlama</span>
+              <span className="text-[#0F2544]">Çoklu müşteri havuzlama</span>
               <input
                 type="checkbox"
                 checked={enablePooling}
                 onChange={(e) => onTogglePooling(e.target.checked)}
-                className="h-4 w-4 accent-[#141517]"
+                className="h-4 w-4 accent-[#0F2544]"
               />
             </label>
 
             <label className="flex cursor-pointer items-center justify-between gap-2 text-[13px]">
-              <span className="text-[#141517]">Önce dijital artık rafını yak</span>
+              <span className="text-[#0F2544]">Önce dijital artık rafını yak</span>
               <input
                 type="checkbox"
                 checked={enableRemnants}
                 onChange={(e) => onToggleRemnants(e.target.checked)}
-                className="h-4 w-4 accent-[#1E6B4C]"
+                className="h-4 w-4 accent-[#00B5AD]"
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-2.5 border-t border-[#EFEFEA] pt-3">
-              <label className="block text-[12px] text-[#5E6066]">
+            <div className="grid grid-cols-2 gap-2.5 border-t border-[#E6EFF6] pt-3">
+              <label className="block text-[12px] text-[#52667D]">
                 Bıçak payı (mm)
                 <input
                   type="number"
@@ -652,10 +656,10 @@ export default function OrderSidebar({
                   max="12"
                   value={+(kerfCm * 10).toFixed(1)}
                   onChange={(e) => onChangeKerf(Math.max(0, Number(e.target.value) / 10))}
-                  className="mt-1 w-full rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2.5 py-1.5 font-mono-num text-[13px] text-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="mt-1 w-full rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-1.5 font-mono-num text-[13px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
               </label>
-              <label className="block text-[12px] text-[#5E6066]">
+              <label className="block text-[12px] text-[#52667D]">
                 Tıraşlama (mm)
                 <input
                   type="number"
@@ -666,7 +670,7 @@ export default function OrderSidebar({
                   max="30"
                   value={+(trimCm * 10).toFixed(0)}
                   onChange={(e) => onChangeTrim(Math.max(0, Number(e.target.value) / 10))}
-                  className="mt-1 w-full rounded border border-[#E2E1DB] bg-[#FAF9F6] px-2.5 py-1.5 font-mono-num text-[13px] text-[#141517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141517]"
+                  className="mt-1 w-full rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-1.5 font-mono-num text-[13px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 />
               </label>
             </div>
