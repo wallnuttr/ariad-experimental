@@ -329,9 +329,13 @@ export default function CuttingView({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {visibleSheets.map((sheet, idx) => {
           const cardDelayMs = 175 + Math.min(idx * 100, 800);
+          const newPlateOrder =
+            active.sheets.filter((s) => !s.isRemnant && s.index <= sheet.index).length || 1;
           const shortTitle = sheet.isRemnant
             ? sheet.remnantId || `Raf #${sheet.index + 1}`
-            : `Plaka #${sheet.index + 1}`;
+            : isIrregular
+              ? `CNC Plaka #${newPlateOrder}`
+              : `Plaka #${newPlateOrder}`;
           const utilPct = Math.min(100, Math.max(4, sheet.utilizationPct));
           return (
             <article
@@ -362,7 +366,7 @@ export default function CuttingView({
                           : 'bg-[#0F2544] text-[#2EE6D6]'
                       }`}
                     >
-                      {sheet.isRemnant ? 'RAF' : 'YENİ'}
+                      {sheet.isRemnant ? 'RAF' : isIrregular ? 'CNC' : 'YENİ'}
                     </span>
                     <h3 className="truncate text-[12px] font-bold text-[#0F2544]" title={sheet.label}>
                       {shortTitle}

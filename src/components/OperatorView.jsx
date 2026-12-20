@@ -86,20 +86,28 @@ export default function OperatorView({ result, selectedSheetIndex, onSelectSheet
       {/* Sheet selector + Share bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8E4EE] bg-white p-4 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          {sheets.map((s, idx) => (
-            <button
-              key={`${s.index}-${s.label}`}
-              type="button"
-              onClick={() => onSelectSheetIndex(idx)}
-              className={`min-h-[36px] rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                idx === safeIndex
-                  ? 'bg-[#0F2544] text-white shadow-2xs'
-                  : 'border border-[#D8E4EE] bg-[#F7FBFE] text-[#3E5269] hover:border-[#00B5AD] hover:text-[#0F2544]'
-              }`}
-            >
-              {s.isRemnant ? s.remnantId : `Plaka #${idx + 1}`}
-            </button>
-          ))}
+          {sheets.map((s, idx) => {
+            const newPlateOrder = sheets.filter((item, i) => !item.isRemnant && i <= idx).length || 1;
+            const pillLabel = s.isRemnant
+              ? s.remnantId
+              : result.isIrregularMode
+                ? `CNC Plaka #${newPlateOrder}`
+                : `Plaka #${newPlateOrder}`;
+            return (
+              <button
+                key={`${s.index}-${s.label}`}
+                type="button"
+                onClick={() => onSelectSheetIndex(idx)}
+                className={`min-h-[36px] rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                  idx === safeIndex
+                    ? 'bg-[#0F2544] text-white shadow-2xs'
+                    : 'border border-[#D8E4EE] bg-[#F7FBFE] text-[#3E5269] hover:border-[#00B5AD] hover:text-[#0F2544]'
+                }`}
+              >
+                {pillLabel}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2">

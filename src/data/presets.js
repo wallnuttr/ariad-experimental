@@ -90,7 +90,7 @@ export const DEMO_SCENARIOS = [
     materialId: 'mdflam-18',
     plateId: 'mdf-210x280',
     sampleWhatsapp:
-      'Usta selam, Demir Ofis için 18lik MDFLAMdan 3 tane 64x118 kitaplık yan dikme ve 4 tane 46x82 raf ekleyelim, desen yönü kilitli olsun.',
+      'Usta selam, Demir Ofis için 18lik MDFLAMdan 2 tane 45x68 raf ve 2 tane 42x58 kapak ekleyelim, desen yönü kilitli olsun.',
     parts: [
       { id: 'p-1', customer: 'Yılmaz Mutfak', name: 'Dolap Yan Dikme', widthCm: 68, heightCm: 192, qty: 3, grainLock: true },
       { id: 'p-2', customer: 'Yılmaz Mutfak', name: 'Üst Dolap Kapak', widthCm: 54, heightCm: 82, qty: 4, grainLock: true },

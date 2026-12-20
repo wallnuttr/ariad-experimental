@@ -82,7 +82,7 @@ export function findDesignFlexibilityOpportunity({
   const candidateParts = [
     ...parts.filter((p) => priorityPartIds.has(p.id)),
     ...parts.filter((p) => !priorityPartIds.has(p.id)),
-  ].slice(0, 8);
+  ].slice(0, 12);
 
   const deltasCm = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
   let bestOpportunity = null;
