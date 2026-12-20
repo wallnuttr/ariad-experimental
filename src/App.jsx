@@ -498,7 +498,7 @@ export default function App() {
                     <div className="no-print inline-flex rounded-md bg-white p-1 ring-1 ring-[#E2E1DB]">
                       {[
                         { id: 'purchasing', label: 'Satın Alma & Müşteri Payı' },
-                        { id: 'report', label: 'Teklif, Karbon & PDF' },
+                        { id: 'report', label: 'Teklif & PDF Raporu' },
                       ].map((sub) => (
                         <button
                           key={sub.id}

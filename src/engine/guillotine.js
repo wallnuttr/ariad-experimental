@@ -722,14 +722,11 @@ export function runFullOptimization({
   }
 
   // Savings calculation (including scrap resale value adjustment for metal/ACP)
-  const plateAreaM2 = (plate.widthCm * plate.heightCm) / 10000;
   const savedPlates = Math.max(0, baselinePlates - activePlan.newPlatesCount);
   const grossSavedTl = savedPlates * plate.priceTl;
   const scrapCreditBaselineTl = Math.round(((baselineSheetArea - baselineUsedArea) / 10000) * material.scrapValuePerM2);
   const scrapCreditActiveTl = Math.round((activePlan.netScrapAreaCm2 / 10000) * material.scrapValuePerM2);
   const netSavedTl = Math.max(0, baselineCostTl - scrapCreditBaselineTl - (activePlan.newPlatesCostTl - scrapCreditActiveTl));
-  const savedCo2Kg = +(savedPlates * plateAreaM2 * material.co2KgPerM2).toFixed(1);
-  const equivalentTrees = +(savedCo2Kg / 21).toFixed(1); // ~21 kg CO2/year per mature tree
 
   // Fair customer cost allocation (proportional to actual used part area)
   const totalActiveUsedArea = Math.max(1, activePlan.totalUsedAreaCm2);
@@ -768,8 +765,6 @@ export function runFullOptimization({
       grossSavedTl,
       netSavedTl,
       wasteDropPoints: +(baselineWastePct - activePlan.grossWastePct).toFixed(1),
-      savedCo2Kg,
-      equivalentTrees,
     },
     customerBreakdown,
   };

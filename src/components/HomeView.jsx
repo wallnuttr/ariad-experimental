@@ -80,9 +80,9 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewRe
               </div>
               <div>
                 <div className="font-mono-num text-[22px] font-semibold text-[#141517]">
-                  {savings.savedCo2Kg}&nbsp;kg CO₂
+                  %{active.trueScrapPct.toFixed(1)}
                 </div>
-                <div className="text-[13px] text-[#5E6066]">önlenen gömülü karbon</div>
+                <div className="text-[13px] text-[#5E6066]">net hurda oranı (klasik %{baseline.wastePct.toFixed(1)})</div>
               </div>
             </div>
           </div>

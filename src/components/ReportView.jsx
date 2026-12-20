@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Printer, Sparkles, Loader2, Leaf } from 'lucide-react';
+import { Printer, Sparkles, Loader2, TrendingDown } from 'lucide-react';
 import { BRAND_NAME } from '../data/presets.js';
 import { generateConceptPreview } from '../services/aiClient.js';
 
@@ -175,8 +175,8 @@ export default function ReportView({ result, parts }) {
 
             <div className="rounded-md border border-[#1E6B4C]/30 bg-[#F5FAF7] p-3.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#1E6B4C]">
-                <Leaf className="h-3.5 w-3.5" />
-                <span>Scope 3 Gömülü Karbon & Sürdürülebilirlik Karnesi</span>
+                <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hammadde Verimlilik & Fire Özeti</span>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2 font-mono-num text-[12px]">
                 <div>
@@ -184,12 +184,12 @@ export default function ReportView({ result, parts }) {
                   <div className="font-semibold text-[#141517]">{savings.savedPlates} adet</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#5E6066]">Önlenen Emisyon</div>
-                  <div className="font-semibold text-[#1E6B4C]">{savings.savedCo2Kg} kg CO₂</div>
+                  <div className="text-[10px] text-[#5E6066]">Net Tasarruf</div>
+                  <div className="font-semibold text-[#1E6B4C]">{fmtTl(savings.netSavedTl)}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[#5E6066]">Ağaç Eşdeğeri</div>
-                  <div className="font-semibold text-[#141517]">{savings.equivalentTrees} ağaç/yıl</div>
+                  <div className="text-[10px] text-[#5E6066]">Kullanılan Artık</div>
+                  <div className="font-semibold text-[#141517]">{active.remnantsUsedCount} adet</div>
                 </div>
               </div>
               <p className="mt-2 text-[11px] text-[#4A4C52]">

@@ -47,11 +47,14 @@ export default function KpiStrip({ result, hasCalculated, calculationVersion, ac
           </div>
 
           <div>
-            <span className="text-[12px] text-[#5E6066]">Önlenen karbon </span>
+            <span className="text-[12px] text-[#5E6066]">Raf artığı </span>
             {hasCalculated ? (
-              <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
-                {savings.savedCo2Kg}&nbsp;kg CO₂
-              </span>
+              <>
+                <span className="font-mono-num text-[18px] font-semibold text-[#141517]">
+                  {active.remnantsUsedCount}
+                </span>
+                <span className="ml-1.5 text-[12px] text-[#5E6066]">adet kullanıldı</span>
+              </>
             ) : (
               <span className="font-mono-num text-[18px] font-semibold text-[#9A9CA3]">—</span>
             )}
