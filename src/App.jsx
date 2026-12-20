@@ -425,7 +425,7 @@ export default function App() {
               <section className="min-w-0 flex-1 space-y-5">
                 <nav
                   aria-label="Çalışma alanı sekmeleri"
-                  className="no-print flex flex-wrap items-center gap-1.5 border-b border-[#D8E4EE] pb-3"
+                  className="no-print inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#D8E4EE] bg-white p-1.5 shadow-2xs"
                 >
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -435,10 +435,10 @@ export default function App() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                        className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
                           active
                             ? 'bg-[#0F2544] text-white shadow-xs'
-                            : 'text-[#4A6078] hover:bg-white hover:text-[#0F2544] hover:ring-1 hover:ring-[#D8E4EE]'
+                            : 'text-[#4A6078] hover:bg-[#F1F6FA] hover:text-[#0F2544]'
                         }`}
                       >
                         <Icon className={`h-4 w-4 ${active ? 'text-[#2EE6D6]' : ''}`} aria-hidden="true" />

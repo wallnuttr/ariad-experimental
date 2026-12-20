@@ -39,9 +39,11 @@ export default function OrderSidebar({
   hasCalculated,
   hasPendingChanges,
 }) {
-  // Progressive disclosure: 2 calm sidebar modes instead of 3 stacked card walls
+  // Progressive disclosure: 2 calm sidebar modes + compact expandable part rows
   const [railMode, setRailMode] = useState('list'); // 'list' | 'ai'
   const [showSettings, setShowSettings] = useState(false);
+  const [expandedPartId, setExpandedPartId] = useState(null);
+  const [showManualForm, setShowManualForm] = useState(false);
 
   const [aiTab, setAiTab] = useState('text'); // 'text' | 'photo' | 'voice'
   const [waText, setWaText] = useState(sampleWhatsapp || '');
@@ -260,48 +262,87 @@ export default function OrderSidebar({
           </button>
         </div>
 
-        {/* Mode A: Editable Parts List */}
+        {/* Mode A: Compact Scannable Parts List */}
         {railMode === 'list' && (
           <div className="mt-3.5">
+            {/* Primary Workflow Actions always visible at top */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onLoadDemoParts}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-[#F7FBFE] px-2.5 py-2 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+              >
+                <ListPlus className="h-3.5 w-3.5 text-[#0B7A75]" aria-hidden="true" />
+                <span>Demo Listesi</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={parts.length === 0}
+                onClick={onCalculate}
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-bold shadow-xs transition-all disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
+                  hasPendingChanges || !hasCalculated
+                    ? 'bg-[#00B5AD] text-[#07202D] hover:bg-[#00A29A] focus-visible:ring-[#00B5AD]'
+                    : 'bg-[#0F2544] text-white hover:bg-[#193A68] focus-visible:ring-[#0F2544]'
+                }`}
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{hasCalculated && hasPendingChanges ? 'Yeniden Hesapla' : 'Kesim Hesapla'}</span>
+              </button>
+            </div>
+
             {parts.length > 0 && (
-              <div className="mb-2 flex items-center justify-between text-[12px] text-[#52667D]">
-                <span className="font-medium">{parts.length} kalem · {totalPieceCount} parça</span>
+              <div className="mt-3 mb-2 flex items-center justify-between text-[11px] font-medium text-[#52667D]">
+                <span>{parts.length} kalem · {totalPieceCount} parça (düzenlemek için satıra tıkla)</span>
                 <button
                   type="button"
                   onClick={onClearParts}
-                  className="font-medium text-[#52667D] underline-offset-2 hover:text-[#C0392B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                  className="font-semibold text-[#52667D] hover:text-[#C0392B] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
-                  Listeyi temizle
+                  Temizle
                 </button>
               </div>
             )}
 
             {parts.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#BFD4E4] bg-[#F7FBFE] px-4 py-6 text-center text-[13px] leading-relaxed text-[#52667D]">
-                Henüz parça eklenmedi. Aşağıdan elle ekleyin veya hazır demo listesini yükleyin.
+              <div className="mt-3 rounded-lg border border-dashed border-[#BFD4E4] bg-[#F7FBFE] px-4 py-5 text-center text-[12px] leading-relaxed text-[#52667D]">
+                Henüz parça yok. Yukarıdan <strong>Demo Listesi</strong> yükleyin veya aşağıdan ölçü girin.
               </div>
             ) : (
-              <div className="max-h-[340px] space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-[430px] space-y-1.5 overflow-y-auto pr-1">
                 {parts.map((part) => {
                   const color = getCustomerColor(part.customer, customerNames);
+                  const isExpanded = expandedPartId === part.id;
                   return (
                     <div
                       key={part.id}
-                      className="rounded-lg border border-[#E0EAF2] bg-[#F7FBFE] p-2.5 transition-colors hover:border-[#BFD4E4]"
+                      className={`rounded-lg border transition-all ${
+                        isExpanded
+                          ? 'border-[#00B5AD] bg-white shadow-2xs'
+                          : 'border-[#E2ECF4] bg-[#F8FBFE] hover:border-[#BFD4E4] hover:bg-white'
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedPartId(isExpanded ? null : part.id)}
+                          className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none"
+                        >
                           <span
                             aria-hidden="true"
                             className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ backgroundColor: color.dot }}
                           />
-                          <div className="min-w-0">
-                            <div className="truncate text-[13px] font-semibold text-[#0F2544]">{part.name}</div>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[12.5px] font-semibold text-[#0F2544]">{part.name}</div>
                             <div className="truncate text-[11px] text-[#52667D]">{part.customer}</div>
                           </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-0.5">
+                          <span className="shrink-0 rounded-md bg-[#EDF4FA] px-2 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F2544]">
+                            {part.widthCm}×{part.heightCm} · ×{part.qty}
+                          </span>
+                        </button>
+
+                        <div className="flex shrink-0 items-center">
                           <button
                             type="button"
                             aria-label={
@@ -311,8 +352,8 @@ export default function OrderSidebar({
                             }
                             title={part.grainLock ? 'Desen yönü kilitli' : '90° döndürme serbest'}
                             onClick={() => onUpdatePart(part.id, { grainLock: !part.grainLock })}
-                            className={`rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
-                              part.grainLock ? 'text-[#0F2544]' : 'text-[#8EA2B8] hover:text-[#0F2544]'
+                            className={`rounded-md p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] ${
+                              part.grainLock ? 'text-[#0F2544]' : 'text-[#9BB0C4] hover:text-[#0F2544]'
                             }`}
                           >
                             {part.grainLock ? (
@@ -326,153 +367,150 @@ export default function OrderSidebar({
                             aria-label={`${part.name} parçasını sil`}
                             title="Parçayı sil"
                             onClick={() => onDeletePart(part.id)}
-                            className="rounded-md p-1.5 text-[#8EA2B8] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                            className="rounded-md p-1 text-[#9BB0C4] transition-colors hover:text-[#C0392B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="mt-2 grid grid-cols-3 gap-1.5">
-                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                          <span className="text-[11px] text-[#52667D]">En</span>
-                          <input
-                            type="number"
-                            name={`w-${part.id}`}
-                            autoComplete="off"
-                            step="0.5"
-                            min="5"
-                            value={part.widthCm}
-                            onChange={(e) => onUpdatePart(part.id, { widthCm: Number(e.target.value) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                          <span className="text-[11px] text-[#52667D]">Boy</span>
-                          <input
-                            type="number"
-                            name={`h-${part.id}`}
-                            autoComplete="off"
-                            step="0.5"
-                            min="5"
-                            value={part.heightCm}
-                            onChange={(e) => onUpdatePart(part.id, { heightCm: Number(e.target.value) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
-                          <span className="text-[11px] text-[#52667D]">Adet</span>
-                          <input
-                            type="number"
-                            name={`q-${part.id}`}
-                            autoComplete="off"
-                            min="1"
-                            max="100"
-                            value={part.qty}
-                            onChange={(e) => onUpdatePart(part.id, { qty: Math.max(1, Number(e.target.value)) })}
-                            className="w-full bg-transparent text-right font-mono-num text-[12px] font-medium text-[#0F2544] focus:outline-none"
-                          />
-                        </label>
-                      </div>
+                      {isExpanded && (
+                        <div className="grid grid-cols-3 gap-1.5 border-t border-[#E6EFF6] bg-[#F7FBFE] px-2.5 py-2">
+                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                            <span className="text-[11px] text-[#52667D]">En</span>
+                            <input
+                              type="number"
+                              name={`w-${part.id}`}
+                              autoComplete="off"
+                              step="0.5"
+                              min="5"
+                              value={part.widthCm}
+                              onChange={(e) => onUpdatePart(part.id, { widthCm: Number(e.target.value) })}
+                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                            <span className="text-[11px] text-[#52667D]">Boy</span>
+                            <input
+                              type="number"
+                              name={`h-${part.id}`}
+                              autoComplete="off"
+                              step="0.5"
+                              min="5"
+                              value={part.heightCm}
+                              onChange={(e) => onUpdatePart(part.id, { heightCm: Number(e.target.value) })}
+                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1 rounded-md border border-[#D8E4EE] bg-white px-2 py-1 focus-within:ring-2 focus-within:ring-[#00B5AD]">
+                            <span className="text-[11px] text-[#52667D]">Adet</span>
+                            <input
+                              type="number"
+                              name={`q-${part.id}`}
+                              autoComplete="off"
+                              min="1"
+                              max="100"
+                              value={part.qty}
+                              onChange={(e) => onUpdatePart(part.id, { qty: Math.max(1, Number(e.target.value)) })}
+                              className="w-full bg-transparent text-right font-mono-num text-[12px] font-semibold text-[#0F2544] focus:outline-none"
+                            />
+                          </label>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
             )}
 
-            {/* Primary Workflow Actions: Demo List + Calculate Cut Plan */}
-            <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-[#E6EFF6] pt-3.5">
-              <button
-                type="button"
-                onClick={onLoadDemoParts}
-                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#C8D9E8] bg-white px-2.5 py-2 text-[12px] font-semibold text-[#0F2544] transition-colors hover:border-[#00B5AD] hover:bg-[#E7F8F7]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-              >
-                <ListPlus className="h-3.5 w-3.5 text-[#0B7A75]" aria-hidden="true" />
-                <span>Demo Listesi</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={parts.length === 0}
-                onClick={onCalculate}
-                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-bold shadow-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
-                  hasPendingChanges || !hasCalculated
-                    ? 'bg-[#00B5AD] text-[#07202D] hover:bg-[#00A29A] focus-visible:ring-[#00B5AD]'
-                    : 'bg-[#0F2544] text-white hover:bg-[#193A68] focus-visible:ring-[#0F2544]'
-                }`}
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{hasCalculated && hasPendingChanges ? 'Yeniden Hesapla' : 'Kesim Hesapla'}</span>
-              </button>
-            </div>
-
-            {/* Quick manual add */}
-            <form onSubmit={handleAddManualPart} className="mt-3 space-y-2 border-t border-[#E6EFF6] pt-3">
-              <div className="grid grid-cols-2 gap-1.5">
-                <input
-                  type="text"
-                  name="customer"
-                  autoComplete="off"
-                  aria-label="Müşteri adı"
-                  placeholder="Müşteri adı…"
-                  value={newPart.customer}
-                  onChange={(e) => setNewPart({ ...newPart, customer: e.target.value })}
-                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-                />
-                <input
-                  type="text"
-                  name="partName"
-                  autoComplete="off"
-                  aria-label="Parça adı"
-                  placeholder="Parça adı (Raf)…"
-                  value={newPart.name}
-                  onChange={(e) => setNewPart({ ...newPart, name: e.target.value })}
-                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-                />
-              </div>
-              <div className="grid grid-cols-4 gap-1.5">
-                <input
-                  type="number"
-                  name="newWidth"
-                  autoComplete="off"
-                  aria-label="En santimetre"
-                  step="0.5"
-                  placeholder="En…"
-                  value={newPart.widthCm}
-                  onChange={(e) => setNewPart({ ...newPart, widthCm: Number(e.target.value) })}
-                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-                />
-                <input
-                  type="number"
-                  name="newHeight"
-                  autoComplete="off"
-                  aria-label="Boy santimetre"
-                  step="0.5"
-                  placeholder="Boy…"
-                  value={newPart.heightCm}
-                  onChange={(e) => setNewPart({ ...newPart, heightCm: Number(e.target.value) })}
-                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-                />
-                <input
-                  type="number"
-                  name="newQty"
-                  autoComplete="off"
-                  aria-label="Adet"
-                  min="1"
-                  placeholder="Adet…"
-                  value={newPart.qty}
-                  onChange={(e) => setNewPart({ ...newPart, qty: Number(e.target.value) })}
-                  className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
-                />
+            {/* Collapsible quick manual add (always open when list is empty, toggleable when populated) */}
+            <div className="mt-3 border-t border-[#E6EFF6] pt-3">
+              {parts.length > 0 && (
                 <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-1 rounded-md bg-[#0F2544] px-2 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                  type="button"
+                  onClick={() => setShowManualForm((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[12px] font-semibold text-[#0B7A75] hover:bg-[#E7F8F7]/60"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
-                  <span>Ekle</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Manuel Parça Ekle</span>
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showManualForm ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
                 </button>
-              </div>
-            </form>
+              )}
+
+              {(parts.length === 0 || showManualForm) && (
+                <form onSubmit={handleAddManualPart} className="mt-2 space-y-2">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="text"
+                      name="customer"
+                      autoComplete="off"
+                      aria-label="Müşteri adı"
+                      placeholder="Müşteri adı…"
+                      value={newPart.customer}
+                      onChange={(e) => setNewPart({ ...newPart, customer: e.target.value })}
+                      className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    />
+                    <input
+                      type="text"
+                      name="partName"
+                      autoComplete="off"
+                      aria-label="Parça adı"
+                      placeholder="Parça adı (Raf)…"
+                      value={newPart.name}
+                      onChange={(e) => setNewPart({ ...newPart, name: e.target.value })}
+                      className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2.5 py-2 text-[12px] text-[#0F2544] placeholder:text-[#8EA2B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    <input
+                      type="number"
+                      name="newWidth"
+                      autoComplete="off"
+                      aria-label="En santimetre"
+                      step="0.5"
+                      placeholder="En…"
+                      value={newPart.widthCm}
+                      onChange={(e) => setNewPart({ ...newPart, widthCm: Number(e.target.value) })}
+                      className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    />
+                    <input
+                      type="number"
+                      name="newHeight"
+                      autoComplete="off"
+                      aria-label="Boy santimetre"
+                      step="0.5"
+                      placeholder="Boy…"
+                      value={newPart.heightCm}
+                      onChange={(e) => setNewPart({ ...newPart, heightCm: Number(e.target.value) })}
+                      className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    />
+                    <input
+                      type="number"
+                      name="newQty"
+                      autoComplete="off"
+                      aria-label="Adet"
+                      min="1"
+                      placeholder="Adet…"
+                      value={newPart.qty}
+                      onChange={(e) => setNewPart({ ...newPart, qty: Number(e.target.value) })}
+                      className="rounded-md border border-[#D8E4EE] bg-[#F7FBFE] px-2 py-2 font-mono-num text-[12px] text-[#0F2544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    />
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-1 rounded-md bg-[#0F2544] px-2 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-[#2EE6D6]" aria-hidden="true" />
+                      <span>Ekle</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         )}
 

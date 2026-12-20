@@ -51,18 +51,33 @@
 }
 
 .cad-grid {
-  background-color: #F7FBFE;
+  background-color: #F6FAFE;
   background-image:
     linear-gradient(to right, rgba(15, 37, 68, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 37, 68, 0.045) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: 22px 22px;
+}
+
+.command-band {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(0, 181, 173, 0.2), transparent 38%),
+    radial-gradient(circle at 12% 95%, rgba(29, 111, 214, 0.16), transparent 42%),
+    linear-gradient(135deg, #09182E 0%, #0F2544 55%, #13345C 100%);
 }
 
 .hero-navy-mesh {
   background:
-    radial-gradient(circle at 82% 18%, rgba(0, 181, 173, 0.24), transparent 44%),
+    radial-gradient(circle at 82% 18%, rgba(0, 181, 173, 0.26), transparent 44%),
     radial-gradient(circle at 12% 88%, rgba(29, 111, 214, 0.22), transparent 46%),
-    linear-gradient(135deg, #0B1D36 0%, #0F2544 52%, #13355E 100%);
+    linear-gradient(155deg, #09182E 0%, #0F2544 50%, #123661 100%);
+}
+
+.svg-piece-interactive {
+  transition: filter 140ms ease, opacity 160ms ease;
+}
+
+.svg-piece-interactive:hover {
+  filter: brightness(0.95) saturate(1.12);
 }
 
 @keyframes cutPulse {

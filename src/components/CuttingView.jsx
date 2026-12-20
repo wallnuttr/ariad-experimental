@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookmarkPlus, Check, AlertTriangle, Download, Play, ListPlus } from 'lucide-react';
+import { BookmarkPlus, Check, AlertTriangle, Download, Play, ListPlus, Sparkles, ArrowRight } from 'lucide-react';
 import SheetSvg, { getCustomerColor } from './SheetSvg.jsx';
 import QrModal from './QrModal.jsx';
 import { generatePlanDxf, downloadDxf } from '../engine/dxfExport.js';
@@ -30,33 +30,45 @@ export default function CuttingView({
     return (
       <div
         style={{ viewTransitionName: 'cutting-stage' }}
-        className="cad-grid flex min-h-[440px] flex-col items-center justify-center rounded-xl border border-dashed border-[#BFD4E4] px-6 py-16 text-center"
+        className="cad-grid flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-[#D8E4EE] bg-white px-6 py-14 text-center shadow-2xs"
       >
-        <div className="max-w-[44ch]">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E7F8F7] text-[#0B7A75]">
+        <div className="max-w-[48ch]">
+          <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#0F2544] text-[#2EE6D6] shadow-md">
             {pendingPartCount === 0 ? (
               <ListPlus className="h-6 w-6" aria-hidden="true" />
             ) : (
               <Play className="h-6 w-6" aria-hidden="true" />
             )}
           </div>
-          <h2 className="text-[20px] font-bold tracking-[-0.01em] text-[#0F2544]">
+          <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-[#0F2544]">
             {pendingPartCount === 0
               ? 'Kesim planı için parça bekleniyor'
               : `${pendingPartCount} parça hesaplamaya hazır`}
           </h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[#52667D]">
             {pendingPartCount === 0
-              ? 'Sol panelden parça ölçülerini elle girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla ekleyin.'
-              : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm fırsatlarını görmek için kesim hesabını başlatın.'}
+              ? 'Sol panelden ölçü girin, WhatsApp / fiş yükleyin veya hazır demo listesini tek tıkla başlatın.'
+              : 'Optimum 2D giyotin yerleşimini, raf artığı eşleşmelerini ve 2 cm tasarruf fırsatını anında hesaplayın.'}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#52667D]">
+            <span className={`rounded-full px-3 py-1 ${pendingPartCount === 0 ? 'bg-[#0F2544] text-white' : 'bg-[#E7F8F7] text-[#0B7A75]'}`}>
+              1 · Demo Listesi Ekle
+            </span>
+            <span className="text-[#9FB5C9]">→</span>
+            <span className={`rounded-full px-3 py-1 ${pendingPartCount > 0 ? 'bg-[#00B5AD] text-[#07202D]' : 'bg-[#EDF4FA]'}`}>
+              2 · Kesim Hesabını Yap
+            </span>
+            <span className="text-[#9FB5C9]">→</span>
+            <span className="rounded-full bg-[#EDF4FA] px-3 py-1">3 · 1 cm ile Plaka Kurtar</span>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
             {pendingPartCount === 0 ? (
               <button
                 type="button"
                 onClick={onLoadDemoParts}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0F2544] px-5 py-2.5 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F2544] px-6 py-2.5 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-[#193A68] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
               >
                 <ListPlus className="h-4 w-4 text-[#2EE6D6]" aria-hidden="true" />
                 <span>Demo Listesi Ekle</span>
@@ -65,7 +77,7 @@ export default function CuttingView({
               <button
                 type="button"
                 onClick={onCalculate}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#00B5AD] px-6 py-2.5 text-[14px] font-bold text-[#07202D] shadow-xs transition-colors hover:bg-[#00A29A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#00B5AD] px-7 py-2.5 text-[14px] font-extrabold text-[#07202D] shadow-sm transition-colors hover:bg-[#00A29A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD] focus-visible:ring-offset-2"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 <span>Kesim Hesabını Yap</span>
@@ -85,42 +97,48 @@ export default function CuttingView({
 
   return (
     <div key={calculationVersion} style={{ viewTransitionName: 'cutting-stage' }} className="space-y-5">
-      {/* Layer 1: Proactive 2 cm opportunity strip */}
+      {/* Layer 1: High-impact executive 2 cm opportunity strip */}
       {designOpportunity && (
-        <div className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#F2C9A8] bg-[#FFF6EE] px-5 py-4 shadow-2xs sm:flex-row sm:items-center">
-          <p className="text-[14px] leading-snug text-[#0F2544]">
-            <strong className="font-bold text-[#C85A14]">Tasarım fırsatı: </strong>
-            {designOpportunity.type === 'dimension' ? (
-              <>
-                {designOpportunity.partName} ({designOpportunity.customer}){' '}
-                {designOpportunity.axisLabel.toLowerCase()} ölçüsü{' '}
-                <span className="font-mono-num font-bold">
-                  {designOpportunity.oldValueCm} → {designOpportunity.newValueCm}&nbsp;cm
-                </span>{' '}
-                esnetilirse <strong className="font-mono-num">{designOpportunity.platesSaved} plaka</strong> (
-                <strong className="font-mono-num text-[#0B7A75]">
-                  {TL_FMT.format(designOpportunity.moneySavedTl)}&nbsp;TL
-                </strong>
-                ) daha kurtarılır.
-              </>
-            ) : (
-              <>
-                {designOpportunity.partName} desen kilidi açılırsa{' '}
-                <strong className="font-mono-num">{designOpportunity.platesSaved} plaka</strong> (
-                <strong className="font-mono-num text-[#0B7A75]">
-                  {TL_FMT.format(designOpportunity.moneySavedTl)}&nbsp;TL
-                </strong>
-                ) daha kurtarılır.
-              </>
-            )}
-          </p>
+        <div className="glide-in flex flex-col justify-between gap-3 rounded-xl border border-[#F2C9A8] border-l-4 border-l-[#E06D1F] bg-gradient-to-r from-[#FFF7EE] via-[#FFFBF7] to-white px-5 py-4 shadow-xs sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E06D1F]/12 text-[#C85A14]">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="text-[14px] leading-snug text-[#0F2544]">
+              <strong className="font-bold text-[#C85A14]">Tasarım fırsatı: </strong>
+              {designOpportunity.type === 'dimension' ? (
+                <>
+                  {designOpportunity.partName} ({designOpportunity.customer}){' '}
+                  {designOpportunity.axisLabel.toLowerCase()} ölçüsü{' '}
+                  <span className="rounded bg-[#0F2544]/6 px-1.5 py-0.5 font-mono-num font-bold">
+                    {designOpportunity.oldValueCm} → {designOpportunity.newValueCm}&nbsp;cm
+                  </span>{' '}
+                  esnetilirse <strong className="font-mono-num">{designOpportunity.platesSaved} plaka</strong> (
+                  <strong className="font-mono-num text-[#0B7A75]">
+                    +{TL_FMT.format(designOpportunity.moneySavedTl)}&nbsp;TL
+                  </strong>
+                  ) daha kurtarılır.
+                </>
+              ) : (
+                <>
+                  {designOpportunity.partName} desen kilidi açılırsa{' '}
+                  <strong className="font-mono-num">{designOpportunity.platesSaved} plaka</strong> (
+                  <strong className="font-mono-num text-[#0B7A75]">
+                    +{TL_FMT.format(designOpportunity.moneySavedTl)}&nbsp;TL
+                  </strong>
+                  ) daha kurtarılır.
+                </>
+              )}
+            </p>
+          </div>
 
           <button
             type="button"
             onClick={() => onApplyOpportunity(designOpportunity)}
-            className="min-h-[40px] shrink-0 rounded-lg bg-[#E06D1F] px-4 py-2 text-[13px] font-bold text-white shadow-xs transition-colors hover:bg-[#C45A14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06D1F] focus-visible:ring-offset-2"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#E06D1F] px-4 py-2 text-[13px] font-bold text-white shadow-xs transition-colors hover:bg-[#C45A14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E06D1F] focus-visible:ring-offset-2"
           >
-            Ölçüyü Uygula
+            <span>Ölçüyü Uygula</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -229,68 +247,80 @@ export default function CuttingView({
         </div>
       )}
 
-      {/* Layer 3: Spacious SVG cutting grid with staggered glide-in */}
+      {/* Layer 3: Spacious SVG cutting grid with engineering card headers & mini utilization bars */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {visibleSheets.map((sheet, idx) => (
           <article
             key={`${sheet.index}-${sheet.label}`}
             style={{ animationDelay: `${Math.min(idx * 55, 330)}ms` }}
-            className="glide-in rounded-xl border border-[#D8E4EE] bg-white p-5 shadow-2xs transition-colors hover:border-[#BFD4E4]"
+            className="glide-in overflow-hidden rounded-2xl border border-[#D8E4EE] bg-white shadow-2xs transition-all hover:border-[#9ECAD6] hover:shadow-md"
           >
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-[14px] font-bold text-[#0F2544]">
-                {sheet.label}
-                {sheet.isRemnant && (
-                  <span className="ml-2 rounded-full bg-[#E7F8F7] px-2 py-0.5 font-mono-num text-[11px] font-bold text-[#0B7A75]">
-                    0 TL · Raf
-                  </span>
-                )}
-              </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EFF6] bg-[#F8FBFE] px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={`shrink-0 rounded-md px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase tracking-wide ${
+                    sheet.isRemnant
+                      ? 'bg-[#E7F8F7] text-[#0B7A75]'
+                      : 'bg-[#0F2544] text-[#2EE6D6]'
+                  }`}
+                >
+                  {sheet.isRemnant ? 'RAF · 0 TL' : 'YENİ PLAKA'}
+                </span>
+                <h3 className="truncate text-[14px] font-bold text-[#0F2544]">{sheet.label}</h3>
+              </div>
 
               <div className="flex items-center gap-3 text-[12px]">
-                <span className="font-mono-num text-[#52667D]">
-                  Doluluk <strong className="text-[#0F2544]">%{sheet.utilizationPct}</strong>
-                </span>
+                <div className="flex items-center gap-2">
+                  <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-[#DCE8F2] sm:block">
+                    <div
+                      className="h-full rounded-full bg-[#00B5AD]"
+                      style={{ width: `${Math.min(100, Math.max(5, sheet.utilizationPct))}%` }}
+                    />
+                  </div>
+                  <span className="font-mono-num font-bold text-[#0F2544]">%{sheet.utilizationPct}</span>
+                </div>
                 <button
                   type="button"
                   onClick={() => onOpenOperatorForSheet(sheet.index)}
                   className="font-semibold text-[#1D6FD6] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B5AD]"
                 >
-                  Kesim sırası ({sheet.cutSteps.length})
+                  Kesim ({sheet.cutSteps.length}) →
                 </button>
               </div>
             </div>
 
-            <SheetSvg
-              sheet={sheet}
-              customerNames={customerNames}
-              highlightedCustomer={highlightedCustomer}
-              onSelectPiece={(p, s) =>
-                setQrPiece({
-                  title: 'Parça QR Etiketi',
-                  code: p.qrCodeId || p.uid,
-                  dimensions: `${p.placedW} × ${p.placedH} cm`,
-                  subtitle: `${p.name} · ${p.customer}`,
-                  meta: `${s.label}`,
-                  payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}` },
-                })
-              }
-              maxHeightPx={340}
-            />
+            <div className="p-4">
+              <SheetSvg
+                sheet={sheet}
+                customerNames={customerNames}
+                highlightedCustomer={highlightedCustomer}
+                onSelectPiece={(p, s) =>
+                  setQrPiece({
+                    title: 'Parça QR Etiketi',
+                    code: p.qrCodeId || p.uid,
+                    dimensions: `${p.placedW} × ${p.placedH} cm`,
+                    subtitle: `${p.name} · ${p.customer}`,
+                    meta: `${s.label}`,
+                    payload: { id: p.qrCodeId, customer: p.customer, name: p.name, size: `${p.placedW}x${p.placedH}` },
+                  })
+                }
+                maxHeightPx={340}
+              />
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#52667D]">
-              <span>
-                <strong className="font-mono-num text-[#0F2544]">{sheet.placed.length}</strong> parça ·{' '}
-                <span className="text-[#7890A8]">QR için parçaya tıklayın</span>
-              </span>
-              <span>
-                Temiz artık:{' '}
-                <strong className="font-mono-num text-[#0B7A75]">
-                  {sheet.cleanRemnants.length > 0
-                    ? `${sheet.cleanRemnants.map((r) => `${r.w}×${r.h}`).join(', ')} cm`
-                    : 'Yok'}
-                </strong>
-              </span>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#52667D]">
+                <span>
+                  <strong className="font-mono-num text-[#0F2544]">{sheet.placed.length}</strong> parça ·{' '}
+                  <span className="text-[#7890A8]">QR için parçaya tıklayın</span>
+                </span>
+                <span>
+                  Temiz artık:{' '}
+                  <strong className="font-mono-num text-[#0B7A75]">
+                    {sheet.cleanRemnants.length > 0
+                      ? `${sheet.cleanRemnants.map((r) => `${r.w}×${r.h}`).join(', ')} cm`
+                      : 'Yok'}
+                  </strong>
+                </span>
+              </div>
             </div>
           </article>
         ))}

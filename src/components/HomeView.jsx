@@ -95,15 +95,20 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewRe
 
             {/* Right: Live deterministic sheet artifact */}
             <div className="lg:col-span-6">
-              <div className="rounded-xl border border-white/15 bg-white p-5 text-[#0F2544] shadow-xl">
-                <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <div className="text-[14px] font-bold text-[#0F2544]">
-                    Canlı Giyotin Kesim Örneği — 18 mm MDFLAM
+              <div className="overflow-hidden rounded-2xl border border-white/15 bg-white text-[#0F2544] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-[#E6EFF6] bg-[#F7FBFE] px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#00B5AD]" aria-hidden="true" />
+                    <span className="text-[13px] font-bold text-[#0F2544]">
+                      Canlı Giyotin Kesim Örneği — 18 mm MDFLAM
+                    </span>
                   </div>
-                  <div className="rounded-full bg-[#E7F8F7] px-2.5 py-0.5 font-mono-num text-[12px] font-semibold text-[#0B7A75]">
+                  <span className="rounded-full bg-[#E7F8F7] px-2.5 py-0.5 font-mono-num text-[12px] font-bold text-[#0B7A75]">
                     Doluluk %{heroSheet ? heroSheet.utilizationPct : 85}
-                  </div>
+                  </span>
                 </div>
+
+                <div className="p-5">
 
                 {heroSheet && (
                   <div className="cad-grid rounded-lg border border-[#D8E4EE] p-4">
@@ -187,6 +192,7 @@ export default function HomeView({ onEnterWorkspace, onLaunchScenario, previewRe
                 <p className="mt-3 text-[12px] text-[#52667D]">
                   Örnek veri: 3 müşteri siparişi, 3,5 mm bıçak payı ve desen yönü kilidiyle hesaplandı.
                 </p>
+                </div>
               </div>
             </div>
           </div>

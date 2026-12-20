@@ -132,7 +132,7 @@ export default function SheetSvg({
                 key={p.uid}
                 opacity={dimmed ? 0.25 : 1}
                 onClick={onSelectPiece ? () => onSelectPiece(p, sheet) : undefined}
-                className={onSelectPiece ? 'cursor-pointer' : undefined}
+                className={onSelectPiece ? 'svg-piece-interactive cursor-pointer' : undefined}
               >
                 <title>{`${p.name} (${p.customer}) · ${p.placedW}×${p.placedH} cm · ${p.qrCodeId || p.uid}`}</title>
                 <rect
